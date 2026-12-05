@@ -114,9 +114,19 @@ const RANK_PREFIX = {
 
 ## 安装到 Agent
 
+豆包本地 Skill 目录：
+
+```bash
+git clone https://github.com/Kiren-claude/word-arena-skill.git "$HOME/Doubao/skills/word-arena"
+```
+
+Claude Code：
+
 ```bash
 git clone https://github.com/Kiren-claude/word-arena-skill.git ~/.claude/skills/word-arena
 ```
+
+安装后在对话里说「用单词竞技场把这册词表做成游戏」即可触发。
 
 其他支持 `SKILL.md` 的 agent：把整个文件夹放进它的 skills 目录，重启即可。
 
