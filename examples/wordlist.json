@@ -1,0 +1,28 @@
+[
+  {
+    "en": "potential",
+    "cn": "潜力；潜在的",
+    "infl": [
+      {"type": "名词", "word": "potential"},
+      {"type": "副词", "word": "potentially"},
+      {"type": "复数", "word": "potentials"}
+    ],
+    "cl": [["She has great ___ in music.", "potential", "potential"]]
+  },
+  {
+    "en": "respond",
+    "cn": "回应；作出反应",
+    "past": "responded",
+    "pp": "responded",
+    "cl": [["He ___ to my email immediately.", "responded", "respond"]]
+  },
+  {
+    "en": "various",
+    "cn": "各种各样的",
+    "infl": [
+      {"type": "名词", "word": "variety"},
+      {"type": "动词", "word": "vary"},
+      {"type": "副词", "word": "variously"}
+    ]
+  }
+]
