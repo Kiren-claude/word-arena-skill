@@ -532,6 +532,11 @@
           <h1 class="logo-text">WORD ARENA</h1>
           <div class="logo-ribbon ribbon">词汇对战</div>
         </div>
+        <button class="home-user" id="userChip" type="button" aria-label="注册或切换玩家">
+          <span class="hu-avatar" id="userAvatar">?</span>
+          <span class="hu-meta"><b id="userName">未注册</b><em id="userStats">点击注册 / 选择玩家</em></span>
+          <span class="hu-go">›</span>
+        </button>
         <div class="home-actions">
           <button class="icon-btn" id="homeSound" title="音乐 / 音效开关" aria-label="音乐与音效开关">♪</button>
           <button class="icon-btn" id="homeFull" title="全屏" aria-label="全屏">⛶</button>
@@ -626,8 +631,8 @@
             <div class="chips" id="typeChips"></div>
           </div>
           <div class="setting-row" id="nameRow">
-            <div class="setting-label">你的昵称 <em>单人排行榜用 · 最多 8 字</em></div>
-            <input class="name-input" id="playerNameInput" maxlength="8" autocomplete="off" placeholder="玩家一">
+            <div class="setting-label">当前玩家 <em>排行榜显示此昵称</em></div>
+            <button class="player-pill" id="setupUserBtn" type="button"><span class="pp-avatar" id="setupAvatar">?</span><b id="setupUserName">未注册</b><em>注册 / 切换</em></button>
           </div>
           <div class="setting-row">
             <div class="setting-label">对战时长</div>

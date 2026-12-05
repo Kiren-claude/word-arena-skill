@@ -38,6 +38,9 @@ const HISTORY_KEY = "wordArenaHistory_v1";
 const SOUND_KEY = "wordArenaSound_v1";
 const RANK_KEY = "wordArenaRank_v2";
 const PLAYER_KEY = "wordArenaPlayer_v2";
+const USER_STORE_KEY = "vocab_quiz_data";
+const USER_CURRENT_KEY = "wordArenaCurrentUser_v1";
+const USER_NAME_MAX = 8;
 const RANK_ENDPOINT = "https://vocab-rank-tuhqhfdecj.cn-hangzhou.fcapp.run";
 const RANK_PREFIX = { easy: "【竞技场简单】", normal: "【竞技场中等】", hard: "【竞技场困难】" };
 
@@ -54,7 +57,7 @@ const state = {
   time: 300,
   hp: 500,
   sound: true,
-  playerName: "玩家一",
+  playerName: "未注册",
   rankLevel: "normal",
   rankToken: 0,
   pool: [],
@@ -206,7 +209,7 @@ function openModal(html) {
   $("modalBody").innerHTML = html;
   $("modalMask").classList.add("open");
 }
-function closeModal() { $("modalMask").classList.remove("open"); }
+function closeModal() { $("modalMask").classList.remove("open"); userModalAfter = null; }
 function showScreen(name) {
   state.screen = name;
   $$(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
@@ -221,6 +224,188 @@ function goHome() {
   closeModal();
   showScreen("home");
 }
+/* ===================== 玩家注册 / 多用户 ===================== */
+let userDB = { users: {} };
+let currentUser = null;
+let userModalAfter = null;
+let deleteConfirmId = "";
+
+function loadUserDB() {
+  try {
+    const d = JSON.parse(localStorage.getItem(USER_STORE_KEY) || '{"users":{}}');
+    if (!d || typeof d !== "object" || !d.users || typeof d.users !== "object") return { users: {} };
+    return d;
+  } catch (e) { return { users: {} }; }
+}
+function saveUserDB() {
+  try { localStorage.setItem(USER_STORE_KEY, JSON.stringify(userDB)); } catch (e) {}
+}
+function ensureArenaStats(u) {
+  if (!u.arena || typeof u.arena !== "object") u.arena = {};
+  const a = u.arena;
+  a.games = Number(a.games) || 0;
+  a.soloGames = Number(a.soloGames) || 0;
+  a.duoGames = Number(a.duoGames) || 0;
+  a.wins = Number(a.wins) || 0;
+  a.bestStage = Number(a.bestStage) || 0;
+  a.correct = Number(a.correct) || 0;
+  a.wrong = Number(a.wrong) || 0;
+  a.bestByLevel = a.bestByLevel && typeof a.bestByLevel === "object" ? a.bestByLevel : {};
+  return a;
+}
+function arenaAccuracy(u) {
+  const a = ensureArenaStats(u);
+  const total = a.correct + a.wrong;
+  return total ? Math.round(a.correct / total * 100) : 0;
+}
+function userName(u) { return String((u && u.name) || "").trim().slice(0, USER_NAME_MAX); }
+function userAvatar(u) { return (userName(u)[0] || "?").toUpperCase(); }
+function currentUserName() { return currentUser ? currentUser.name : "未注册"; }
+function setCurrentUser(id, silent) {
+  const u = userDB.users[id];
+  if (!u) return false;
+  u.name = userName(u) || String(u.name || id).slice(0, USER_NAME_MAX);
+  currentUser = { id, name: u.name, avatar: userAvatar(u) };
+  state.playerName = u.name;
+  try { localStorage.setItem(USER_CURRENT_KEY, id); } catch (e) {}
+  updateUserBar();
+  if (!silent) toast("当前玩家：" + u.name);
+  return true;
+}
+function updateUserBar() {
+  const chip = $("userChip");
+  if (!chip) return;
+  const u = currentUser ? userDB.users[currentUser.id] : null;
+  chip.classList.toggle("registered", !!u);
+  if ($("userAvatar")) $("userAvatar").textContent = u ? userAvatar(u) : "?";
+  if ($("userName")) $("userName").textContent = u ? u.name : "未注册";
+  if ($("userStats")) {
+    if (!u) $("userStats").textContent = "点击注册 / 选择玩家";
+    else {
+      const a = ensureArenaStats(u);
+      $("userStats").textContent = a.games ? `最高 ${a.bestStage} 关 · ${a.games} 局 · ${arenaAccuracy(u)}%` : "已注册 · 点击切换";
+    }
+  }
+  if ($("setupUserName")) $("setupUserName").textContent = u ? u.name : "未注册";
+  if ($("setupAvatar")) $("setupAvatar").textContent = u ? userAvatar(u) : "?";
+}
+function initUsers() {
+  userDB = loadUserDB();
+  // 兼容旧版单昵称：只有明确存过旧昵称时才迁移，避免凭空生成“玩家一”
+  if (!Object.keys(userDB.users).length) {
+    let oldName = "";
+    try { oldName = String(localStorage.getItem(PLAYER_KEY) || "").trim().slice(0, USER_NAME_MAX); } catch (e) {}
+    if (oldName && oldName !== "玩家一") {
+      userDB.users[oldName] = { name: oldName, totalScore: 0, totalCorrect: 0, totalQuestions: 0, maxCombo: 0, quizRecords: {}, arena: {} };
+      saveUserDB();
+    }
+  }
+  let saved = "";
+  try { saved = localStorage.getItem(USER_CURRENT_KEY) || ""; } catch (e) {}
+  if (saved && userDB.users[saved]) setCurrentUser(saved, true);
+  else {
+    const ids = Object.keys(userDB.users);
+    if (ids.length) setCurrentUser(ids[0], true);
+    else { currentUser = null; state.playerName = "未注册"; updateUserBar(); }
+  }
+}
+function requireUser(fn) {
+  if (currentUser) { if (typeof fn === "function") fn(); return true; }
+  openUserModal(fn);
+  toast("先注册或选择玩家，再开始对战");
+  return false;
+}
+function openUserModal(after) {
+  userModalAfter = typeof after === "function" ? after : null;
+  deleteConfirmId = "";
+  renderUserModal();
+}
+function renderUserModal() {
+  const entries = Object.entries(userDB.users);
+  const rows = entries.length ? entries.map(([id, u]) => {
+    const a = ensureArenaStats(u);
+    const on = currentUser && currentUser.id === id;
+    return `<div class="user-row ${on ? "on" : ""}" data-user="${esc(id)}">
+      <span class="ur-avatar pp-avatar">${esc(userAvatar(u))}</span>
+      <span class="ur-main"><b>${esc(u.name)}${on ? " · 当前" : ""}</b><span>${a.games ? `最高 ${a.bestStage} 关 · ${a.games} 局 · 正确率 ${arenaAccuracy(u)}%` : "新玩家 · 还没有对战记录"}</span></span>
+      <button class="ur-del" data-del="${esc(u.name)}" title="删除该玩家">✕</button>
+    </div>`;
+  }).join("") : '<div class="user-empty">还没有玩家，先注册一个昵称吧。</div>';
+  openModal(`<h2>注册 / 选择玩家</h2><p class="m-sub">本机玩家档案 · 排行榜显示这里的昵称 · 同名会合并</p>
+    <div class="user-list" id="userList">${rows}</div>
+    <div class="user-form"><input id="newUserName" maxlength="${USER_NAME_MAX}" autocomplete="off" placeholder="新玩家昵称（最多 ${USER_NAME_MAX} 字）"><button id="addUserBtn">注册玩家</button></div>
+    <div class="user-note">${deleteConfirmId ? `再点一次 ✕ 确认删除「${esc(deleteConfirmId)}」` : "昵称只存在这台设备；学生多时一人一个，排行榜才能对上号。"}</div>
+    <div class="m-actions"><button class="btn-dark" id="userModalClose">取消</button></div>`);
+  $$("#userList [data-user]").forEach(row => row.addEventListener("click", (e) => {
+    if (e.target.closest("[data-del]")) return;
+    selectUser(row.dataset.user);
+  }));
+  $$("#userList [data-del]").forEach(btn => btn.addEventListener("click", (e) => {
+    e.stopPropagation(); deleteUser(btn.dataset.del);
+  }));
+  $("addUserBtn").addEventListener("click", addUser);
+  $("newUserName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addUser(); } });
+  $("userModalClose").addEventListener("click", closeModal);
+}
+function selectUser(id) {
+  if (!setCurrentUser(id)) return;
+  const after = userModalAfter;
+  userModalAfter = null;
+  closeModal();
+  updateUserBar();
+  if (typeof after === "function") setTimeout(after, 0);
+}
+function addUser() {
+  const input = $("newUserName");
+  if (!input) return;
+  const name = userName({ name: input.value });
+  if (!name) { toast("请输入玩家昵称"); input.focus(); return; }
+  if (userDB.users[name]) { selectUser(name); toast("已有同名玩家，已直接进入"); return; }
+  userDB.users[name] = { name, totalScore: 0, totalCorrect: 0, totalQuestions: 0, maxCombo: 0, quizRecords: {}, arena: {} };
+  saveUserDB();
+  selectUser(name);
+  toast("已注册玩家：" + name);
+}
+function deleteUser(id) {
+  if (!userDB.users[id]) return;
+  if (Object.keys(userDB.users).length <= 1) { toast("至少保留一个玩家"); return; }
+  if (deleteConfirmId !== id) {
+    deleteConfirmId = id;
+    renderUserModal();
+    toast("再点一次 ✕ 确认删除「" + id + "」");
+    return;
+  }
+  deleteConfirmId = "";
+  delete userDB.users[id];
+  saveUserDB();
+  if (currentUser && currentUser.id === id) {
+    currentUser = null;
+    const next = Object.keys(userDB.users)[0];
+    if (next) setCurrentUser(next, true);
+  }
+  updateUserBar();
+  renderUserModal();
+  toast("已删除玩家：" + id);
+}
+function recordArenaResult(winner, stage, draw) {
+  if (!currentUser || !userDB.users[currentUser.id]) return;
+  const u = userDB.users[currentUser.id];
+  const a = ensureArenaStats(u);
+  a.games++;
+  const c = Number(battle.correct[0]) || 0, w = Number(battle.wrong[0]) || 0;
+  a.correct += c; a.wrong += w;
+  if (state.mode === "solo") {
+    a.soloGames++;
+    if (!draw && winner === 0) a.wins++;
+    a.bestStage = Math.max(a.bestStage, Number(stage) || 1);
+    a.bestByLevel[state.difficulty] = Math.max(Number(a.bestByLevel[state.difficulty]) || 0, Number(stage) || 1);
+  } else a.duoGames++;
+  u.arena = a;
+  u.maxCombo = Math.max(Number(u.maxCombo) || 0, Number(battle.maxStreak[0]) || 0);
+  saveUserDB();
+  updateUserBar();
+}
+
 function toggleSound() {
   state.sound = !state.sound;
   try { localStorage.setItem(SOUND_KEY, state.sound ? "1" : "0"); } catch (e) {}
@@ -393,9 +578,9 @@ function renderSetup() {
   $$("#hpSeg button").forEach(b => b.classList.toggle("on", Number(b.dataset.hp) === state.hp));
   renderRange();
   renderTypeChips();
-  const nameRow = $("nameRow"), nameInput = $("playerNameInput");
-  if (nameRow) nameRow.style.display = state.mode === "solo" ? "" : "none";
-  if (nameInput) nameInput.value = state.playerName;
+  const nameRow = $("nameRow");
+  if (nameRow) nameRow.style.display = "";
+  updateUserBar();
   $("setupNote").textContent = state.mode === "solo"
     ? `你答对赚金币、点兵营出兵；AI 按${DIFF[state.difficulty].label}难度自动答题并买兵。城堡先破或时间结束即结算。`
     : "双方同时作答，答对赚金币，点下方兵营自由出兵；近战自动前排，远程自动后排，清场后才攻城。";
@@ -1547,6 +1732,8 @@ function stopBattleTimers() {
   clearTimeout(battle.overTimer); battle.overTimer = null;
 }
 function startBattle() {
+  if (!currentUser) { openUserModal(() => startBattle()); toast("请先注册或选择玩家"); return; }
+  state.playerName = currentUser.name;
   stopBattleTimers();
   stopCombat();
   battle.introTimers.forEach(clearTimeout); battle.introTimers = [];
@@ -1562,14 +1749,6 @@ function startBattle() {
   battle.focusSide = 0;
   battle.difficulty = state.difficulty;
   battle.rankSubmitted = false;
-  if (state.mode === "solo") {
-    const nameInput = $("playerNameInput");
-    if (nameInput) {
-      const v = String(nameInput.value || "").trim().slice(0, 8);
-      state.playerName = v || "玩家一";
-      try { localStorage.setItem(PLAYER_KEY, state.playerName); } catch (e) {}
-    }
-  }
   battle.units = [[], []]; battle.nextUnitId = 1;
   battle.stats = { spawned: [0, 0], kills: [0, 0], castleHits: [0, 0], castleDmg: [0, 0], goldEarned: [0, 0] };
   $("unitsLayer").innerHTML = ""; $("effectLayer").innerHTML = ""; $("projectileLayer").innerHTML = "";
@@ -1580,7 +1759,7 @@ function startBattle() {
     $("opts" + n).innerHTML = ""; $("panel" + n).classList.remove("locked", "ai");
     $("fb" + n).classList.remove("show"); $("tag" + n).textContent = "准备中"; $("no" + n).textContent = "Q1";
   });
-  $("team1").textContent = "A 队";
+  $("team1").textContent = state.mode === "solo" ? currentUser.name : "A 队";
   $("team2").textContent = state.mode === "solo" ? "B 队 · AI" : "B 队";
   $("p2Name").textContent = state.mode === "solo" ? `B 队 · AI ${DIFF[state.difficulty].label}` : "B 队 · 深紫";
   renderHp(); renderScore(); renderArmy(); renderProgress();
@@ -1626,7 +1805,7 @@ function endBattle(reason) {
   else if (score[0] !== score[1]) winner = score[0] > score[1] ? 0 : 1;
   const draw = winner === null;
   const stage = Math.max(1, Number(battle.qNo[0]) || 1);
-  const names = state.mode === "solo" ? ["你", `AI（${DIFF[state.difficulty].label}）`] : ["A 队", "B 队"];
+  const names = state.mode === "solo" ? [currentUser ? currentUser.name : "你", `AI（${DIFF[state.difficulty].label}）`] : ["A 队", "B 队"];
   const title = draw ? "平局" : state.mode === "solo" ? (winner === 0 ? "你赢了！" : "AI 赢了") : (winner === 0 ? "A 队胜利" : "B 队胜利");
   const sub = reason === "time" ? (draw ? "时间到，双方血量与得分相同" : "时间到，按城堡剩余血量判定") : "城堡被攻破，战斗结束";
   if (draw) sfx.click(); else if (winner === 0) sfx.win(); else sfx.lose();
@@ -1640,6 +1819,7 @@ function endBattle(reason) {
   };
   state.history.unshift(rec); state.history = state.history.slice(0, 40);
   try { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history)); } catch (e) {}
+  recordArenaResult(winner, stage, draw);
   if (state.mode === "solo") submitArenaRank(stage);
   const sideHtml = [0, 1].map(i => `<div class="result-side"><h3><span>${esc(names[i])}</span><span>${battle.hp[i]} HP</span></h3>
     <div class="row"><span>得分</span><b>${battle.score[i]}</b></div>
@@ -1672,11 +1852,10 @@ function rankLocalRows(level) {
     .slice(0, 80);
 }
 function rankName() {
-  const v = String(state.playerName || "玩家一").trim().slice(0, 8);
-  return v || "玩家一";
+  return currentUser ? currentUser.name : "未注册";
 }
 function rankRowHTML(r, i) {
-  const me = r.name === rankName();
+  const me = !!currentUser && r.name === currentUser.name;
   return `<div class="rank-row${me ? " me" : ""}">
     <div class="rank-no">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</div>
     <div class="rank-name">${esc(r.name)}<em>${r.online ? "在线" : "本机"}</em></div>
@@ -1739,7 +1918,7 @@ function openRank(level) {
   openModal(`<h2>AI 对战排行榜</h2>
     <p class="m-sub">单人模式 · 每答一题推进一关 · 三个难度独立排行 · 在线昵称公开</p>
     <div class="rank-tabs" id="rankTabs">${tabs}</div>
-    <div class="rank-name-row"><label>你的昵称</label><input id="rankName" maxlength="8" value="${esc(rankName())}" placeholder="玩家一"><button id="rankNameSave">保存昵称</button></div>
+    <div class="rank-current"><label>当前玩家</label><b>${esc(rankName())}</b><button id="rankUserBtn">${currentUser ? "切换玩家" : "注册玩家"}</button></div>
     <div class="rank-status" id="rankStatus">准备读取…</div>
     <div class="rank-list" id="rankList"></div>
     <div class="m-actions"><button class="btn-gold" id="rankClose">关闭</button></div>`);
@@ -1748,20 +1927,16 @@ function openRank(level) {
     $$("#rankTabs [data-level]").forEach(x => x.classList.toggle("on", x === b));
     loadRank(state.rankLevel);
   }));
-  $("rankNameSave").addEventListener("click", () => {
-    const v = String($("rankName").value || "").trim().slice(0, 8);
-    state.playerName = v || "玩家一";
-    try { localStorage.setItem(PLAYER_KEY, state.playerName); } catch (e) {}
-    toast("昵称已保存：" + state.playerName);
-    loadRank(state.rankLevel);
+  $("rankUserBtn").addEventListener("click", () => {
+    openUserModal(() => openRank(state.rankLevel));
   });
   $("rankClose").addEventListener("click", () => { state.rankToken++; closeModal(); });
   loadRank(lv);
 }
 function submitArenaRank(stage) {
-  if (state.mode !== "solo" || battle.rankSubmitted) return;
+  if (state.mode !== "solo" || battle.rankSubmitted || !currentUser) return;
   battle.rankSubmitted = true;
-  const name = rankName();
+  const name = currentUser.name;
   const rows = loadRankRows();
   rows.push({ name, level: state.difficulty, stage, at: Date.now() });
   saveRankRows(rows);
@@ -1825,22 +2000,20 @@ function openDifficulty() {
 function bind() {
   $$(".mode-card").forEach(card => card.addEventListener("click", () => {
     sfx.click();
-    if (card.dataset.mode === "solo") { state.mode = "solo"; openDifficulty(); }
-    else { state.mode = "duo"; state.difficulty = "normal"; goSelect(); }
+    if (card.dataset.mode === "solo") requireUser(() => { state.mode = "solo"; openDifficulty(); });
+    else requireUser(() => { state.mode = "duo"; state.difficulty = "normal"; goSelect(); });
   }));
+  if ($("userChip")) $("userChip").addEventListener("click", () => openUserModal());
+  if ($("setupUserBtn")) $("setupUserBtn").addEventListener("click", () => openUserModal());
   $("openBank").addEventListener("click", openBank);
   $("openHistory").addEventListener("click", openHistory);
   $("openRank").addEventListener("click", () => openRank(state.mode === "solo" ? state.difficulty : "normal"));
   $("openRules").addEventListener("click", openRules);
-  if ($("playerNameInput")) $("playerNameInput").addEventListener("input", (e) => {
-    state.playerName = String(e.target.value || "").trim().slice(0, 8) || "玩家一";
-    try { localStorage.setItem(PLAYER_KEY, state.playerName); } catch (err) {}
-  });
   $("homeSound").addEventListener("click", toggleSound);
   $("homeFull").addEventListener("click", toggleFull);
   $("backHome").addEventListener("click", goHome);
   $("backSelect").addEventListener("click", () => { goSelect(); });
-  $("toSetup").addEventListener("click", goSetup);
+  $("toSetup").addEventListener("click", () => requireUser(goSetup));
   $("startBattle").addEventListener("click", startBattle);
   $("modalClose").addEventListener("click", closeModal);
   $("modalMask").addEventListener("click", (e) => { if (e.target === $("modalMask")) closeModal(); });
@@ -1877,9 +2050,9 @@ function init() {
   try { state.sound = localStorage.getItem(SOUND_KEY) !== "0"; } catch (e) {}
   try { state.history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]") || []; } catch (e) { state.history = []; }
   if (!Array.isArray(state.history)) state.history = [];
-  try { state.playerName = localStorage.getItem(PLAYER_KEY) || "玩家一"; } catch (e) { state.playerName = "玩家一"; }
+  initUsers();
   $("homeSound").textContent = state.sound ? "♪" : "✕";
   bind();
-  if (/[?&]test=1/.test(location.search)) window.__WA = { battle, state, answer, spawnUnit, deployUnit, maybeAiDeploy, UNIT_DEF, UNIT_KEYS, renderPanel, renderArmy, renderBarracks, thunderStrike, bgm, attackCastle, attackUnit, separateUnits, makeQuestion, newQuestion, inflQuestion, openRank, loadRank, submitArenaRank, realFormPool, selectedUnitLabel, renderUnits, goSetup, startBattle, endBattle };
+  if (/[?&]test=1/.test(location.search)) window.__WA = { battle, state, userDB, get currentUser(){ return currentUser; }, openUserModal, addUser, selectUser, deleteUser, recordArenaResult, answer, spawnUnit, deployUnit, maybeAiDeploy, UNIT_DEF, UNIT_KEYS, renderPanel, renderArmy, renderBarracks, thunderStrike, bgm, attackCastle, attackUnit, separateUnits, makeQuestion, newQuestion, inflQuestion, openRank, loadRank, submitArenaRank, realFormPool, selectedUnitLabel, renderUnits, goSetup, startBattle, endBattle };
 }
 init();
