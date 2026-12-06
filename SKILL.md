@@ -1,9 +1,10 @@
 ---
 name: word-arena
+display_name: 单词竞技场
 description: 把英语词表或整册教材词库生成为《单词竞技场》单文件 HTML 攻城游戏：支持英译中、中译英、词性转换、名词复数、动词过去式、动词过去分词、语法填空七种题型，按单元/整册出题，单人挑战三档 AI 并进入对应的在线排行榜，也可双人同屏对战。用于课堂复习、单元/整册测试、寒假讲义配套和单词比赛；输出双击即可打开，无需服务器。当用户提到「单词竞技场」「词汇对战」「单词攻城」「单词竞技场排行榜」「把词表做成竞技场」时使用。
 ---
 
-# 单词竞技场 WORD ARENA
+# 单词竞技场
 
 把一份英语词表变成「答题攒金币 → 点兵 → 攻城」的单文件单词对战游戏。答对题赚金币，用金币部署剑士、盾卫、弓手等兵种，小兵会真实地推进、互砍、拆城堡；单人模式还可以和三档 AI 对战并冲排行榜。
 
@@ -19,12 +20,14 @@ description: 把英语词表或整册教材词库生成为《单词竞技场》�
 - **单人 VS AI**：简单 / 中等 / 困难三档，AI 会按难度自动答题、自动买兵；每答一题推进一关，结算显示「到达第 X 关」。
 - **三档排行榜**：每个难度独立排行，展示昵称和到达关卡；在线榜复用单词测试的部署端点，按昵称前缀隔离，不污染旧榜。
 - **双人同屏**：A/B 两块答题板，先答对先出兵，适合课堂投屏。
+- **AI 出题**：右下角「⚡ AI 出题」默认关闭；可接硅基流动、智谱、百度千帆、本地模拟或自定义 OpenAI 兼容接口。API Key 只存本机浏览器，对局中按钮自动隐藏。
+- **基地入口**：首页底部「🏠 基地」跳回词库整合页。
 
 ## 前置条件
 
 - Python 3.8+（macOS / Linux 自带；Windows 用 `python` 而不是 `python3`）
 - 不需要 `pip install` 任何东西，不需要联网
-- 仓库完整：`templates/template.html`、`src/style.css`、`src/game.js` 必须存在
+- 仓库完整：`assets/word-arena.template.html`、`assets/word-arena.template.html` 必须存在
 
 ## 快速开始
 
@@ -145,12 +148,12 @@ python3 scripts/build.py \
 | `--wordlab` | 空 | 可选 wordlab.json |
 | `--out` | `dist/单词竞技场_WORD_ARENA.html` | 输出路径 |
 | `--title` | `WORD ARENA · 词汇对战` | 浏览器标签标题 |
-| `--template` | `templates/template.html` | 自定义模板 |
+| `--template` | `assets/word-arena.template.html` | 自定义模板 |
 | `--dump-json` | 关 | 额外导出清洗后的 JSON，便于核对 |
 
 ## 排行榜
 
-在线榜端点在 `src/game.js` 顶部：
+在线榜端点在模板内联脚本顶部：
 
 ```js
 const RANK_ENDPOINT = "https://vocab-rank-tuhqhfdecj.cn-hangzhou.fcapp.run";
@@ -212,5 +215,5 @@ git clone https://github.com/Kiren-claude/word-arena-skill.git ~/.claude/skills/
 | 某个单元没有过去分词题 | 该单元没有动词，或源数据缺过去式 | 补 `infl` 的过去式；构建会自动按不规则表补过去分词 |
 | 词性转换只有 3 个选项 | 该词族真实词形不足 4 个 | 正常现象；不要为了凑 4 个编生造词 |
 | 排行榜一直显示本机 | 网络不可达或后端未启动 | 检查 `RANK_ENDPOINT`；断网时本机榜仍可用 |
-| 页面空白 | 模板占位符被改坏 | 重新拉取 `templates/template.html` |
+| 页面空白 | 模板占位符被改坏 | 重新拉取 `assets/word-arena.template.html` |
 | 中文乱码 | 数据文件不是 UTF-8 | 另存为 UTF-8 后重试 |
