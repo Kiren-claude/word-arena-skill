@@ -152,6 +152,7 @@ def main():
     ap.add_argument("--out", default=DEFAULT_OUT, help="output HTML path")
     ap.add_argument("--title", default="WORD ARENA · 词汇对战", help="browser title")
     ap.add_argument("--template", default=DEFAULT_TEMPLATE, help="full-game template HTML")
+    ap.add_argument("--hub", default="", help="override the 基地 link, e.g. ./译林版整合.html")
     ap.add_argument("--dump-json", action="store_true", help="also write a cleaned .json next to --out")
     args = ap.parse_args()
 
@@ -270,6 +271,10 @@ def main():
 
     html = tpl.replace("const DATA = __DATA__;",
                        "const DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";")
+    if args.hub:
+        html = html.replace(
+            'const href = onDoubao ? "https://4mfh55wbxs1ku.doubao.link/app/app_17keann35e6" : "./index.html";',
+            'const href = ' + json.dumps(args.hub, ensure_ascii=False) + ';')
     html = re.sub(r'<base\s+href="[^"]*">', '<base href="./">', html, count=1)
     html = (html.replace("__TOTAL_WORDS__", str(total_words))
                 .replace("__TOTAL_INFL__", str(total_infl))
