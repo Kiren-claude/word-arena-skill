@@ -11,7 +11,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(SCRIPT_DIR)
 DEFAULT_DATA = os.path.join(ROOT, "data", "yilin-words.clean.json")
 DEFAULT_CLOZE = os.path.join(ROOT, "data", "cloze-data.json")
-DEFAULT_TEMPLATE = os.path.join(ROOT, "templates", "template.html")
+DEFAULT_TEMPLATE = os.path.join(ROOT, "assets", "word-arena.template.html")
 DEFAULT_OUT = os.path.join(ROOT, "dist", "单词竞技场_WORD_ARENA.html")
 
 IRREGULAR_PP = {
@@ -151,7 +151,7 @@ def main():
     ap.add_argument("--wordlab", default="", help="optional wordlab.json from a vocab-quiz build")
     ap.add_argument("--out", default=DEFAULT_OUT, help="output HTML path")
     ap.add_argument("--title", default="WORD ARENA · 词汇对战", help="browser title")
-    ap.add_argument("--template", default=DEFAULT_TEMPLATE, help="template HTML")
+    ap.add_argument("--template", default=DEFAULT_TEMPLATE, help="full-game template HTML")
     ap.add_argument("--dump-json", action="store_true", help="also write a cleaned .json next to --out")
     args = ap.parse_args()
 
@@ -262,15 +262,14 @@ def main():
 
     data = {"themes": themes}
     try:
-        css = open(os.path.join(ROOT, "src", "style.css"), encoding="utf-8").read()
-        js = open(os.path.join(ROOT, "src", "game.js"), encoding="utf-8").read()
         tpl = open(args.template, encoding="utf-8").read()
     except OSError as e:
-        sys.exit("missing template/src file: " + str(e))
+        sys.exit("missing template file: " + str(e))
+    if "const DATA = __DATA__;" not in tpl:
+        sys.exit("template does not contain const DATA = __DATA__;")
 
-    html = (tpl.replace("/*__CSS__*/", css)
-              .replace("/*__DATA__*/", "const DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";")
-              .replace("/*__JS__*/", js))
+    html = tpl.replace("const DATA = __DATA__;",
+                       "const DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";")
     html = (html.replace("__TOTAL_WORDS__", str(total_words))
                 .replace("__TOTAL_INFL__", str(total_infl))
                 .replace("__TITLE__", args.title))

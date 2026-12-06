@@ -16,7 +16,28 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The idea is ___ useful.",
+         "potentially",
+         "potential"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "potential"
+        },
+        {
+         "type": "副词",
+         "word": "potentially"
+        },
+        {
+         "type": "复数",
+         "word": "potentials"
+        }
+       ]
       },
       {
        "en": "path",
@@ -52,7 +73,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "He ___ my idea in the meeting.",
+         "challenged",
+         "challenge"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "challenge"
+        },
+        {
+         "type": "形容词",
+         "word": "challenging"
+        },
+        {
+         "type": "过去式",
+         "word": "challenged"
+        },
+        {
+         "type": "复数",
+         "word": "challenges"
+        }
+       ]
       },
       {
        "en": "thinking",
@@ -293,7 +339,28 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "His English has ___ a lot.",
+         "improved",
+         "improve"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "improve"
+        },
+        {
+         "type": "名词",
+         "word": "improvement"
+        },
+        {
+         "type": "形容词",
+         "word": "improved"
+        }
+       ]
       },
       {
        "en": "individual",
@@ -405,18 +472,6 @@
        "pos_all": [
         "n",
         "v"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
-       "en": "as",
-       "cn": "因为；随着；虽然；依照；当…时；如同；当作；以…的身份；同样地；和…一样的",
-       "plural_ok": false,
-       "pos": "adv",
-       "pos_all": [
-        "adv",
-        "n"
        ],
        "plural_q_ok": false,
        "verb_ok": false
@@ -733,7 +788,32 @@
         "adv"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The team was ___ able to finish on time.",
+         "fortunately",
+         "fortunate"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "副词",
+         "word": "fortunately"
+        },
+        {
+         "type": "名词",
+         "word": "fortune"
+        },
+        {
+         "type": "未知",
+         "word": "fortunate"
+        },
+        {
+         "type": "复数",
+         "word": "fortunes"
+        }
+       ]
       },
       {
        "en": "option",
@@ -803,8 +883,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 2 Let’s talk teens",
@@ -1097,17 +1176,6 @@
        "verb_ok": false
       },
       {
-       "en": "from",
-       "cn": "从…来，出自；离；去除，免掉；从，据；因",
-       "plural_ok": false,
-       "pos": "n",
-       "pos_all": [
-        "n"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
        "en": "normal",
        "cn": "正常的；正规的，标准的；正常；标准；常态",
        "plural_ok": false,
@@ -1129,12 +1197,12 @@
         }
        ],
        "plural_ok": true,
-       "pos": "n",
+       "pos": "v",
        "pos_all": [
         "n",
         "v"
        ],
-       "plural_q_ok": true,
+       "plural_q_ok": false,
        "verb_ok": false
       },
       {
@@ -1343,7 +1411,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The schedule can be ___ changed.",
+         "flexibly",
+         "flexible"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "flexible"
+        },
+        {
+         "type": "名词",
+         "word": "flexibility"
+        },
+        {
+         "type": "副词",
+         "word": "flexibly"
+        },
+        {
+         "type": "复数",
+         "word": "flexed"
+        }
+       ]
       },
       {
        "en": "account",
@@ -1414,13 +1507,13 @@
         }
        ],
        "plural_ok": false,
-       "pos": "v",
+       "pos": "adj",
        "pos_all": [
         "v",
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": false
       },
       {
        "en": "graduate",
@@ -1616,8 +1709,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 3 Getting along with others",
@@ -1674,13 +1766,13 @@
         }
        ],
        "plural_ok": true,
-       "pos": "n",
+       "pos": "adj",
        "pos_all": [
         "n",
         "adj",
         "adv"
        ],
-       "plural_q_ok": true,
+       "plural_q_ok": false,
        "verb_ok": false
       },
       {
@@ -1726,7 +1818,6 @@
          "word": "recovered"
         }
        ],
-       "v3": "recovers",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -1749,7 +1840,6 @@
          "word": "responded"
         }
        ],
-       "v3": "responds",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -1757,7 +1847,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "He gave no ___ to my question.",
+         "response",
+         "respond"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "respond"
+        },
+        {
+         "type": "名词",
+         "word": "response"
+        },
+        {
+         "type": "形容词",
+         "word": "responsive"
+        },
+        {
+         "type": "过去式",
+         "word": "responded"
+        }
+       ]
       },
       {
        "en": "loss",
@@ -1996,7 +2111,6 @@
       {
        "en": "shallow",
        "cn": "浅的；肤浅的；浅滩；使变浅",
-       "v3": "shallows",
        "plural_ok": false,
        "pos": "adj",
        "pos_all": [
@@ -2040,20 +2154,6 @@
        ],
        "plural_q_ok": false,
        "verb_ok": true
-      },
-      {
-       "en": "in",
-       "cn": "按照（表示方式）；从事于；在…之内；进入；当选；（服装等）时髦；在屋里；在里面的；时髦的；执政者；门路；知情者",
-       "plural_ok": false,
-       "pos": "adv",
-       "pos_all": [
-        "adv",
-        "adj",
-        "n",
-        "v"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
       },
       {
        "en": "theme",
@@ -2101,12 +2201,12 @@
         }
        ],
        "plural_ok": true,
-       "pos": "n",
+       "pos": "adj",
        "pos_all": [
         "n",
         "adj"
        ],
-       "plural_q_ok": true,
+       "plural_q_ok": false,
        "verb_ok": false
       },
       {
@@ -2185,7 +2285,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "We ___ the length of the room.",
+         "measured",
+         "measure"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "measure"
+        },
+        {
+         "type": "形容词",
+         "word": "measurable"
+        },
+        {
+         "type": "过去式",
+         "word": "measured"
+        },
+        {
+         "type": "复数",
+         "word": "measures"
+        }
+       ]
       },
       {
        "en": "seek",
@@ -2229,30 +2354,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
-      },
-      {
-       "en": "be",
-       "cn": "是；有，存在；做，成为；发生；(Be)人名；(缅)拜；(日)部(姓)；(朝)培；(中非)贝",
-       "infl": [
+       "verb_ok": true,
+       "cl": [
+        [
+         "The bird ___ from the cage.",
+         "escaped",
+         "escape"
+        ]
+       ],
+       "clForms": [
         {
-         "type": "过去式",
-         "word": "was"
+         "type": "动词",
+         "word": "escape"
         },
         {
-         "type": "过去分词",
-         "word": "been"
+         "type": "形容词",
+         "word": "escaped"
+        },
+        {
+         "type": "复数",
+         "word": "escapes"
+        },
+        {
+         "type": "名词",
+         "word": "escaping"
         }
-       ],
-       "plural_ok": false,
-       "pos": "v",
-       "pos_all": [
-        "v",
-        "n",
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": true
+       ]
       },
       {
        "en": "benefit",
@@ -2288,7 +2415,36 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "She ___ the crying child.",
+         "comforted",
+         "comfort"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "comfort"
+        },
+        {
+         "type": "形容词",
+         "word": "comfortable"
+        },
+        {
+         "type": "副词",
+         "word": "comfortably"
+        },
+        {
+         "type": "过去式",
+         "word": "comforted"
+        },
+        {
+         "type": "复数",
+         "word": "comforts"
+        }
+       ]
       },
       {
        "en": "failure",
@@ -2348,7 +2504,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "I did not ___ him at first.",
+         "recognize",
+         "recognition"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "recognize"
+        },
+        {
+         "type": "名词",
+         "word": "recognition"
+        },
+        {
+         "type": "形容词",
+         "word": "recognizable"
+        },
+        {
+         "type": "过去式",
+         "word": "recognized"
+        }
+       ]
       },
       {
        "en": "death",
@@ -2460,8 +2641,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 4 Looking good, feeling good",
@@ -2514,7 +2694,37 @@
         "adv"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "He left ___.",
+         "immediately",
+         "immediate"
+        ],
+        [
+         "Please answer ___.",
+         "immediately",
+         "immediate"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "副词",
+         "word": "immediately"
+        },
+        {
+         "type": "形容词",
+         "word": "immediate"
+        },
+        {
+         "type": "名词",
+         "word": "immediateness"
+        },
+        {
+         "type": "名词",
+         "word": "immediacy"
+        }
+       ]
       },
       {
        "en": "concentrate",
@@ -2537,7 +2747,32 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "Noise makes ___ difficult.",
+         "concentration",
+         "concentrate"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "concentrate"
+        },
+        {
+         "type": "名词",
+         "word": "concentration"
+        },
+        {
+         "type": "形容词",
+         "word": "concentrated"
+        },
+        {
+         "type": "复数",
+         "word": "concentrates"
+        }
+       ]
       },
       {
        "en": "SeX",
@@ -2573,7 +2808,6 @@
       {
        "en": "slim",
        "cn": "苗条的；修长的；微小的；差的；使…体重减轻；使…苗条；(Slim)人名；(阿拉伯)萨利姆；(英、西)斯利姆",
-       "v3": "slims",
        "plural_ok": false,
        "pos": "adj",
        "pos_all": [
@@ -3143,8 +3377,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     }
    ]
   },
@@ -3393,7 +3626,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The story is ___ told.",
+         "visually",
+         "visual"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "visual"
+        },
+        {
+         "type": "名词",
+         "word": "vision"
+        },
+        {
+         "type": "动词",
+         "word": "visualize"
+        },
+        {
+         "type": "副词",
+         "word": "visually"
+        }
+       ]
       },
       {
        "en": "frequently",
@@ -3691,7 +3949,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "They will ___ on stage tonight.",
+         "perform",
+         "performance"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "perform"
+        },
+        {
+         "type": "名词",
+         "word": "performance"
+        },
+        {
+         "type": "名词",
+         "word": "performer"
+        },
+        {
+         "type": "过去式",
+         "word": "performed"
+        }
+       ]
       },
       {
        "en": "location",
@@ -3708,7 +3991,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The ___ of the school is convenient.",
+         "location",
+         "locate"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "location"
+        },
+        {
+         "type": "动词",
+         "word": "locate"
+        },
+        {
+         "type": "形容词",
+         "word": "local"
+        },
+        {
+         "type": "复数",
+         "word": "locations"
+        }
+       ]
       },
       {
        "en": "desert",
@@ -3812,17 +4120,6 @@
        "verb_ok": false
       },
       {
-       "en": "onto",
-       "cn": "在…之上；对…了解；映射到…上；映射的；自身的；映成的",
-       "plural_ok": false,
-       "pos": "adj",
-       "pos_all": [
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
        "en": "system",
        "cn": "制度，体制；系统；方法",
        "infl": [
@@ -3883,7 +4180,6 @@
       {
        "en": "narrow",
        "cn": "狭窄的，有限的；勉强的；精密的；度量小的；海峡；狭窄部分，隘路；使变狭窄",
-       "v3": "narrows",
        "plural_ok": false,
        "pos": "adj",
        "pos_all": [
@@ -3956,7 +4252,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The ___ of students agreed.",
+         "majority",
+         "major"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "major"
+        },
+        {
+         "type": "名词",
+         "word": "majority"
+        },
+        {
+         "type": "过去式",
+         "word": "majored"
+        },
+        {
+         "type": "复数",
+         "word": "majors"
+        }
+       ]
       },
       {
        "en": "event",
@@ -4084,8 +4405,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 2 Be sporty, be healthy",
@@ -4148,29 +4468,6 @@
        "pos": "v",
        "pos_all": [
         "v"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": true
-      },
-      {
-       "en": "do",
-       "cn": "做，从事；实行，进行；尽力；可用；制作；算出，解答",
-       "infl": [
-        {
-         "type": "过去式",
-         "word": "did"
-        },
-        {
-         "type": "过去分词",
-         "word": "done"
-        }
-       ],
-       "plural_ok": false,
-       "pos": "v",
-       "pos_all": [
-        "v",
-        "n",
-        "adv"
        ],
        "plural_q_ok": false,
        "verb_ok": true
@@ -4326,12 +4623,12 @@
         }
        ],
        "plural_ok": true,
-       "pos": "n",
+       "pos": "v",
        "pos_all": [
         "n",
         "v"
        ],
-       "plural_q_ok": true,
+       "plural_q_ok": false,
        "verb_ok": false
       },
       {
@@ -4494,7 +4791,36 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "Good habits can ___ illness.",
+         "prevent",
+         "prevention"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "prevent"
+        },
+        {
+         "type": "名词",
+         "word": "prevention"
+        },
+        {
+         "type": "形容词",
+         "word": "preventive"
+        },
+        {
+         "type": "形容词",
+         "word": "preventable"
+        },
+        {
+         "type": "过去式",
+         "word": "prevented"
+        }
+       ]
       },
       {
        "en": "tissue",
@@ -4528,7 +4854,6 @@
       {
        "en": "lack",
        "cn": "缺乏；不足；没有；需要；缺乏；不足",
-       "v3": "lacks",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -4804,7 +5129,28 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "He ___ breaking the window.",
+         "admitted",
+         "admit"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "admit"
+        },
+        {
+         "type": "名词",
+         "word": "admission"
+        },
+        {
+         "type": "过去式",
+         "word": "admitted"
+        }
+       ]
       },
       {
        "en": "inspire",
@@ -4825,7 +5171,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "Her speech ___ us to try again last week.",
+         "inspired",
+         "inspire"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "inspire"
+        },
+        {
+         "type": "名词",
+         "word": "inspiration"
+        },
+        {
+         "type": "形容词",
+         "word": "inspiring"
+        },
+        {
+         "type": "过去式",
+         "word": "inspired"
+        }
+       ]
       },
       {
        "en": "explore",
@@ -4932,18 +5303,6 @@
        "verb_ok": false
       },
       {
-       "en": "At",
-       "cn": "在（表示存在或出现的地点、场所、位置、空间）；以（某种价格、速度等）；向；达；因为；朝；忙于；阿特（老挝货币基本单位att）；砹（极不稳定放射性元素）；密封的（airtight）；气温（airtemperature）",
-       "plural_ok": false,
-       "pos": "n",
-       "pos_all": [
-        "n",
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
        "en": "imitate",
        "cn": "模仿",
        "infl": [
@@ -4998,29 +5357,6 @@
        ],
        "plural_q_ok": false,
        "verb_ok": false
-      },
-      {
-       "en": "be",
-       "cn": "是；有，存在；做，成为；发生；(Be)人名；(缅)拜；(日)部(姓)；(朝)培；(中非)贝",
-       "infl": [
-        {
-         "type": "过去式",
-         "word": "was"
-        },
-        {
-         "type": "过去分词",
-         "word": "been"
-        }
-       ],
-       "plural_ok": false,
-       "pos": "v",
-       "pos_all": [
-        "v",
-        "n",
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": true
       },
       {
        "en": "philosophy",
@@ -5117,8 +5453,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 3 Festivals and customs",
@@ -5251,7 +5586,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "She made a good ___ on us.",
+         "impression",
+         "impress"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "impression"
+        },
+        {
+         "type": "动词",
+         "word": "impress"
+        },
+        {
+         "type": "形容词",
+         "word": "impressive"
+        },
+        {
+         "type": "复数",
+         "word": "impressions"
+        }
+       ]
       },
       {
        "en": "bridegroom",
@@ -5554,7 +5914,6 @@
          "word": "earned"
         }
        ],
-       "v3": "earns",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -5719,7 +6078,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "She got a ___ last month.",
+         "promotion",
+         "promote"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "promote"
+        },
+        {
+         "type": "名词",
+         "word": "promotion"
+        },
+        {
+         "type": "名词",
+         "word": "promoter"
+        },
+        {
+         "type": "过去式",
+         "word": "promoted"
+        }
+       ]
       },
       {
        "en": "lunar",
@@ -5947,7 +6331,6 @@
          "word": "selected"
         }
        ],
-       "v3": "selects",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -5956,7 +6339,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "The coach ___ five players last week.",
+         "selected",
+         "select"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "select"
+        },
+        {
+         "type": "名词",
+         "word": "selection"
+        },
+        {
+         "type": "形容词",
+         "word": "selective"
+        },
+        {
+         "type": "过去式",
+         "word": "selected"
+        }
+       ]
       },
       {
        "en": "settle",
@@ -5971,7 +6379,6 @@
          "word": "settled"
         }
        ],
-       "v3": "settles",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -6186,8 +6593,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 4 Exploring literature",
@@ -6328,7 +6734,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The ___ of the place was vivid.",
+         "description",
+         "describe"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "description"
+        },
+        {
+         "type": "动词",
+         "word": "describe"
+        },
+        {
+         "type": "形容词",
+         "word": "descriptive"
+        },
+        {
+         "type": "复数",
+         "word": "descriptions"
+        }
+       ]
       },
       {
        "en": "sensitive",
@@ -6423,12 +6854,12 @@
         }
        ],
        "plural_ok": true,
-       "pos": "n",
+       "pos": "v",
        "pos_all": [
         "n",
         "v"
        ],
-       "plural_q_ok": true,
+       "plural_q_ok": false,
        "verb_ok": false
       },
       {
@@ -6503,12 +6934,12 @@
         }
        ],
        "plural_ok": true,
-       "pos": "n",
+       "pos": "adj",
        "pos_all": [
         "n",
         "adj"
        ],
-       "plural_q_ok": true,
+       "plural_q_ok": false,
        "verb_ok": false
       },
       {
@@ -6787,7 +7218,28 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "He writes ___ in his free time.",
+         "poetry",
+         "poet"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "poetry"
+        },
+        {
+         "type": "形容词",
+         "word": "poetic"
+        },
+        {
+         "type": "未知",
+         "word": "poet"
+        }
+       ]
       },
       {
        "en": "stage",
@@ -7004,17 +7456,16 @@
         }
        ],
        "plural_ok": true,
-       "pos": "n",
+       "pos": "v",
        "pos_all": [
         "n",
         "v",
         "adj"
        ],
-       "plural_q_ok": true,
+       "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     }
    ]
   },
@@ -7297,7 +7748,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "Only two people ___ the crash.",
+         "survived",
+         "survive"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "survive"
+        },
+        {
+         "type": "过去式",
+         "word": "survived"
+        },
+        {
+         "type": "名词",
+         "word": "survival"
+        },
+        {
+         "type": "名词",
+         "word": "survivor"
+        }
+       ]
       },
       {
        "en": "frog",
@@ -7311,20 +7787,6 @@
        "plural_ok": true,
        "pos": "n",
        "pos_all": [
-        "n",
-        "v"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
-       "en": "in",
-       "cn": "按照（表示方式）；从事于；在…之内；进入；当选；（服装等）时髦；在屋里；在里面的；时髦的；执政者；门路；知情者",
-       "plural_ok": false,
-       "pos": "adv",
-       "pos_all": [
-        "adv",
-        "adj",
         "n",
         "v"
        ],
@@ -7951,12 +8413,12 @@
         }
        ],
        "plural_ok": true,
-       "pos": "n",
+       "pos": "v",
        "pos_all": [
         "n",
         "v"
        ],
-       "plural_q_ok": true,
+       "plural_q_ok": false,
        "verb_ok": false
       },
       {
@@ -8033,7 +8495,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "We should ___ paper and glass.",
+         "recycle",
+         "recycling"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "recycle"
+        },
+        {
+         "type": "形容词",
+         "word": "recyclable"
+        },
+        {
+         "type": "现在分词",
+         "word": "recycling"
+        },
+        {
+         "type": "过去式",
+         "word": "recycled"
+        }
+       ]
       },
       {
        "en": "former",
@@ -8057,7 +8544,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The event was ___ opened.",
+         "officially",
+         "official"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "official"
+        },
+        {
+         "type": "副词",
+         "word": "officially"
+        },
+        {
+         "type": "复数",
+         "word": "officials"
+        },
+        {
+         "type": "名词",
+         "word": "officer"
+        }
+       ]
       },
       {
        "en": "poverty",
@@ -8242,7 +8754,32 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The factory uses ___ materials.",
+         "chemical",
+         "chemistry"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "chemical"
+        },
+        {
+         "type": "副词",
+         "word": "chemically"
+        },
+        {
+         "type": "未知",
+         "word": "chemistry"
+        },
+        {
+         "type": "复数",
+         "word": "chemicals"
+        }
+       ]
       },
       {
        "en": "further",
@@ -8257,8 +8794,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 2 Natural disasters",
@@ -8307,7 +8843,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "His ___ was quick and angry.",
+         "reaction",
+         "react"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "reaction"
+        },
+        {
+         "type": "动词",
+         "word": "react"
+        },
+        {
+         "type": "形容词",
+         "word": "reactive"
+        },
+        {
+         "type": "复数",
+         "word": "reactions"
+        }
+       ]
       },
       {
        "en": "crash",
@@ -8420,7 +8981,28 @@
         "adv"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "Please ___ your booking by email.",
+         "confirm",
+         "confirmation"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "confirm"
+        },
+        {
+         "type": "名词",
+         "word": "confirmation"
+        },
+        {
+         "type": "形容词",
+         "word": "confirmed"
+        }
+       ]
       },
       {
        "en": "hug",
@@ -8649,18 +9231,6 @@
        "pos_all": [
         "n",
         "adj",
-        "v"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
-       "en": "oh",
-       "cn": "哦；哎呀（表示惊讶或恐惧等）",
-       "plural_ok": false,
-       "pos": "n",
-       "pos_all": [
-        "n",
         "v"
        ],
        "plural_q_ok": false,
@@ -9138,7 +9708,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The town is ___ from here.",
+         "distant",
+         "distance"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "distance"
+        },
+        {
+         "type": "复数",
+         "word": "distances"
+        },
+        {
+         "type": "未知",
+         "word": "distant"
+        },
+        {
+         "type": "副词",
+         "word": "distantly"
+        }
+       ]
       },
       {
        "en": "pattern",
@@ -9316,8 +9911,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 3 The world online",
@@ -9394,30 +9988,6 @@
        "pos": "adv",
        "pos_all": [
         "adv"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
-       "en": "to",
-       "cn": "向前；（门等）关上；到；向；（表示时间、方向）朝…方向；(To)人名；(柬)多；(中)脱(普通话·威妥玛)",
-       "plural_ok": false,
-       "pos": "adv",
-       "pos_all": [
-        "adv",
-        "n"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
-       "en": "at",
-       "cn": "在（表示存在或出现的地点、场所、位置、空间）；以（某种价格、速度等）；向；达；因为；朝；忙于；阿特（老挝货币基本单位att）；砹（极不稳定放射性元素）；密封的（airtight）；气温（airtemperature）",
-       "plural_ok": false,
-       "pos": "n",
-       "pos_all": [
-        "n",
-        "adj"
        ],
        "plural_q_ok": false,
        "verb_ok": false
@@ -9561,7 +10131,6 @@
          "word": "delivered"
         }
        ],
-       "v3": "delivers",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -9569,7 +10138,28 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "The postman ___ the letter this morning.",
+         "delivered",
+         "deliver"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "deliver"
+        },
+        {
+         "type": "名词",
+         "word": "delivery"
+        },
+        {
+         "type": "过去式",
+         "word": "delivered"
+        }
+       ]
       },
       {
        "en": "site",
@@ -9627,7 +10217,6 @@
       {
        "en": "cash",
        "cn": "现款，现金；将…兑现；支付现款",
-       "v3": "cashes",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -9763,7 +10352,6 @@
          "word": "removed"
         }
        ],
-       "v3": "removes",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -9771,7 +10359,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "Please ___ your shoes.",
+         "remove",
+         "removal"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "remove"
+        },
+        {
+         "type": "名词",
+         "word": "removal"
+        },
+        {
+         "type": "形容词",
+         "word": "removable"
+        },
+        {
+         "type": "过去式",
+         "word": "removed"
+        }
+       ]
       },
       {
        "en": "file",
@@ -9944,29 +10557,6 @@
        ],
        "plural_q_ok": false,
        "verb_ok": false
-      },
-      {
-       "en": "be",
-       "cn": "是；有，存在；做，成为；发生；(Be)人名；(缅)拜；(日)部(姓)；(朝)培；(中非)贝",
-       "infl": [
-        {
-         "type": "过去式",
-         "word": "was"
-        },
-        {
-         "type": "过去分词",
-         "word": "been"
-        }
-       ],
-       "plural_ok": false,
-       "pos": "v",
-       "pos_all": [
-        "v",
-        "n",
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": true
       },
       {
        "en": "battery",
@@ -10173,8 +10763,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 4 Scientists who changed the world",
@@ -10206,7 +10795,28 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The ___ of the species is uncertain.",
+         "survival",
+         "survive"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "survival"
+        },
+        {
+         "type": "动词",
+         "word": "survive"
+        },
+        {
+         "type": "复数",
+         "word": "survivals"
+        }
+       ]
       },
       {
        "en": "province",
@@ -10401,7 +11011,28 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "Put the rice in a ___.",
+         "container",
+         "contain"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "container"
+        },
+        {
+         "type": "动词",
+         "word": "contain"
+        },
+        {
+         "type": "复数",
+         "word": "containers"
+        }
+       ]
       },
       {
        "en": "postpone",
@@ -10496,7 +11127,6 @@
       {
        "en": "conduct",
        "cn": "导电；带领；进行；行为；实施",
-       "v3": "conducts",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -10592,7 +11222,6 @@
          "word": "surrounded"
         }
        ],
-       "v3": "surrounds",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -10953,7 +11582,28 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "His ___ was accepted.",
+         "application",
+         "apply"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "apply"
+        },
+        {
+         "type": "名词",
+         "word": "application"
+        },
+        {
+         "type": "过去式",
+         "word": "applied"
+        }
+       ]
       },
       {
        "en": "negate",
@@ -11087,7 +11737,32 @@
         "n"
        ],
        "plural_q_ok": true,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "It is our ___ to protect the environment.",
+         "responsibility",
+         "responsible"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "responsibility"
+        },
+        {
+         "type": "形容词",
+         "word": "responsible"
+        },
+        {
+         "type": "复数",
+         "word": "responsibilities"
+        },
+        {
+         "type": "副词",
+         "word": "responsibly"
+        }
+       ]
       },
       {
        "en": "declare",
@@ -11142,7 +11817,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The ___ of language is slow.",
+         "evolution",
+         "evolve"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "evolution"
+        },
+        {
+         "type": "动词",
+         "word": "evolve"
+        },
+        {
+         "type": "形容词",
+         "word": "evolutionary"
+        },
+        {
+         "type": "复数",
+         "word": "evolutions"
+        }
+       ]
       },
       {
        "en": "publish",
@@ -11200,18 +11900,6 @@
        "verb_ok": false
       },
       {
-       "en": "it",
-       "cn": "它；这；那；信息技术informationtechnology",
-       "plural_ok": false,
-       "pos": "n",
-       "pos_all": [
-        "n",
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
        "en": "ribbon",
        "cn": "缎带，丝带；带",
        "infl": [
@@ -11228,21 +11916,8 @@
        ],
        "plural_q_ok": false,
        "verb_ok": false
-      },
-      {
-       "en": "us",
-       "cn": "我们",
-       "plural_ok": false,
-       "pos": "n",
-       "pos_all": [
-        "n",
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     }
    ]
   },
@@ -11284,7 +11959,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "She ___ the two colors.",
+         "combined",
+         "combine"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "combination"
+        },
+        {
+         "type": "动词",
+         "word": "combine"
+        },
+        {
+         "type": "过去式",
+         "word": "combined"
+        },
+        {
+         "type": "复数",
+         "word": "combinations"
+        }
+       ]
       },
       {
        "en": "flavour",
@@ -11624,12 +12324,12 @@
         }
        ],
        "plural_ok": true,
-       "pos": "n",
+       "pos": "v",
        "pos_all": [
         "n",
         "v"
        ],
-       "plural_q_ok": true,
+       "plural_q_ok": false,
        "verb_ok": false
       },
       {
@@ -11683,7 +12383,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "Her speech ___ us deeply.",
+         "impressed",
+         "impress"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "impress"
+        },
+        {
+         "type": "名词",
+         "word": "impression"
+        },
+        {
+         "type": "形容词",
+         "word": "impressive"
+        },
+        {
+         "type": "过去式",
+         "word": "impressed"
+        }
+       ]
       },
       {
        "en": "buffet",
@@ -11771,7 +12496,6 @@
       {
        "en": "bake",
        "cn": "烤，烘焙；烤；烘烤食品",
-       "v3": "bakes",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -11784,7 +12508,6 @@
       {
        "en": "flour",
        "cn": "面粉；粉状物质；撒粉于；把…磨成粉",
-       "v3": "flours",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -12274,7 +12997,6 @@
       {
        "en": "steam",
        "cn": "蒸，散发；用蒸汽处理；蒸汽；精力；蒸汽的",
-       "v3": "steams",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -12407,8 +13129,7 @@
        "plural_q_ok": false,
        "verb_ok": true
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 2 The universal language",
@@ -12587,7 +13308,6 @@
          "word": "wept"
         }
        ],
-       "v3": "weeps",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -12634,29 +13354,6 @@
         "v",
         "adj",
         "n"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": true
-      },
-      {
-       "en": "Be",
-       "cn": "是；有，存在；做，成为；发生；(Be)人名；(缅)拜；(日)部(姓)；(朝)培；(中非)贝",
-       "infl": [
-        {
-         "type": "过去式",
-         "word": "was"
-        },
-        {
-         "type": "过去分词",
-         "word": "been"
-        }
-       ],
-       "plural_ok": false,
-       "pos": "v",
-       "pos_all": [
-        "v",
-        "n",
-        "adj"
        ],
        "plural_q_ok": false,
        "verb_ok": true
@@ -13073,7 +13770,6 @@
          "word": "greeted"
         }
        ],
-       "v3": "greets",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -13339,7 +14035,32 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "She talked ___ about music.",
+         "enthusiastically",
+         "enthusiastic"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "enthusiastic"
+        },
+        {
+         "type": "名词",
+         "word": "enthusiasm"
+        },
+        {
+         "type": "副词",
+         "word": "enthusiastically"
+        },
+        {
+         "type": "形容词",
+         "word": "enthusiast"
+        }
+       ]
       },
       {
        "en": "handkerchief",
@@ -13426,7 +14147,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "His ___ came true.",
+         "prediction",
+         "predict"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "prediction"
+        },
+        {
+         "type": "动词",
+         "word": "predict"
+        },
+        {
+         "type": "形容词",
+         "word": "predictable"
+        },
+        {
+         "type": "复数",
+         "word": "predictions"
+        }
+       ]
       },
       {
        "en": "extraordinary",
@@ -13505,19 +14251,6 @@
        "verb_ok": true
       },
       {
-       "en": "all",
-       "cn": "全部的；全然地；越发；全部",
-       "plural_ok": false,
-       "pos": "adv",
-       "pos_all": [
-        "adv",
-        "n",
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
        "en": "orchestra",
        "cn": "管弦乐队",
        "infl": [
@@ -13550,7 +14283,6 @@
       {
        "en": "ease",
        "cn": "减轻，缓和；使安心；轻松，舒适；安逸，悠闲",
-       "v3": "eases",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -13654,8 +14386,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 3 The art of painting",
@@ -13691,7 +14422,6 @@
          "word": "wandered"
         }
        ],
-       "v3": "wanders",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -13699,7 +14429,28 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "He ___ through the forest.",
+         "wandered",
+         "wander"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "wander"
+        },
+        {
+         "type": "过去式",
+         "word": "wandered"
+        },
+        {
+         "type": "名词",
+         "word": "wanderer"
+        }
+       ]
       },
       {
        "en": "gallery",
@@ -13859,18 +14610,6 @@
        "verb_ok": false
       },
       {
-       "en": "AS",
-       "cn": "因为；随着；虽然；依照；当…时；如同；当作；以…的身份；同样地；和…一样的",
-       "plural_ok": false,
-       "pos": "adv",
-       "pos_all": [
-        "adv",
-        "n"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
        "en": "dominate",
        "cn": "拥有优势；在…中占首要地位；支配，统治，控制；耸立于，俯视",
        "infl": [
@@ -13906,7 +14645,6 @@
          "word": "employed"
         }
        ],
-       "v3": "employs",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -14308,7 +15046,6 @@
       {
        "en": "ink",
        "cn": "签署；涂墨水于；墨水，墨汁；油墨",
-       "v3": "inks",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -14546,7 +15283,7 @@
        "verb_ok": false
       },
       {
-       "en": "HEM",
+       "en": "hem",
        "cn": "边,缘v给缝边",
        "infl": [
         {
@@ -14612,20 +15349,6 @@
        "pos": "n",
        "pos_all": [
         "n"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
-       "en": "in",
-       "cn": "按照（表示方式）；从事于；在…之内；进入；当选；（服装等）时髦；在屋里；在里面的；时髦的；执政者；门路；知情者",
-       "plural_ok": false,
-       "pos": "adv",
-       "pos_all": [
-        "adv",
-        "adj",
-        "n",
-        "v"
        ],
        "plural_q_ok": false,
        "verb_ok": false
@@ -14725,8 +15448,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 4 Exploring poetry",
@@ -14796,7 +15518,6 @@
          "word": "grasped"
         }
        ],
-       "v3": "grasps",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -14826,7 +15547,36 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "The ___ of the virus took two days.",
+         "detection",
+         "detect"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "detect"
+        },
+        {
+         "type": "名词",
+         "word": "detection"
+        },
+        {
+         "type": "名词",
+         "word": "detector"
+        },
+        {
+         "type": "形容词",
+         "word": "detectable"
+        },
+        {
+         "type": "过去式",
+         "word": "detected"
+        }
+       ]
       },
       {
        "en": "rhyme",
@@ -15342,7 +16092,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The two houses are ___ different.",
+         "strikingly",
+         "striking"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "striking"
+        },
+        {
+         "type": "动词",
+         "word": "strike"
+        },
+        {
+         "type": "副词",
+         "word": "strikingly"
+        },
+        {
+         "type": "复数",
+         "word": "strikes"
+        }
+       ]
       },
       {
        "en": "characterize",
@@ -15633,7 +16408,6 @@
          "word": "owed"
         }
        ],
-       "v3": "owes",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -15714,7 +16488,6 @@
          "word": "blamed"
         }
        ],
-       "v3": "blames",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -15761,8 +16534,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     }
    ]
   },
@@ -15782,7 +16554,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "His ___ made her sad.",
+         "criticism",
+         "critical"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "critical"
+        },
+        {
+         "type": "动词",
+         "word": "criticize"
+        },
+        {
+         "type": "未知",
+         "word": "criticism"
+        },
+        {
+         "type": "副词",
+         "word": "critically"
+        }
+       ]
       },
       {
        "en": "release",
@@ -16149,7 +16946,6 @@
          "word": "differed"
         }
        ],
-       "v3": "differs",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -16241,30 +17037,32 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
-       "en": "be",
-       "cn": "是；有，存在；做，成为；发生；(Be)人名；(缅)拜；(日)部(姓)；(朝)培；(中非)贝",
-       "infl": [
+       "verb_ok": false,
+       "cl": [
+        [
+         "He answered ___ every time.",
+         "accurately",
+         "accurate"
+        ]
+       ],
+       "clForms": [
         {
-         "type": "过去式",
-         "word": "was"
+         "type": "形容词",
+         "word": "accurate"
         },
         {
-         "type": "过去分词",
-         "word": "been"
+         "type": "名词",
+         "word": "accuracy"
+        },
+        {
+         "type": "副词",
+         "word": "accurately"
+        },
+        {
+         "type": "复数",
+         "word": "inaccuracy"
         }
-       ],
-       "plural_ok": false,
-       "pos": "v",
-       "pos_all": [
-        "v",
-        "n",
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": true
+       ]
       },
       {
        "en": "discrimination",
@@ -16871,8 +17669,7 @@
        "plural_q_ok": false,
        "verb_ok": true
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 2 Sports culture",
@@ -16897,7 +17694,32 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "Class ___ is part of the grade.",
+         "participation",
+         "participate"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "participate"
+        },
+        {
+         "type": "名词",
+         "word": "participation"
+        },
+        {
+         "type": "名词",
+         "word": "participant"
+        },
+        {
+         "type": "过去式",
+         "word": "participated"
+        }
+       ]
       },
       {
        "en": "compete",
@@ -17713,8 +18535,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 3 Fit for life",
@@ -17822,23 +18643,6 @@
        "pos_all": [
         "n",
         "v"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
-       "en": "being",
-       "cn": "存在；生命；本质；品格；存在的；现有的",
-       "infl": [
-        {
-         "type": "复数",
-         "word": "beings"
-        }
-       ],
-       "plural_ok": true,
-       "pos": "n",
-       "pos_all": [
-        "n"
        ],
        "plural_q_ok": false,
        "verb_ok": false
@@ -18047,7 +18851,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "Reading is ___ important.",
+         "fundamentally",
+         "fundamental"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "fundamental"
+        },
+        {
+         "type": "副词",
+         "word": "fundamentally"
+        },
+        {
+         "type": "复数",
+         "word": "fundamentals"
+        },
+        {
+         "type": "复数",
+         "word": "fundamentality"
+        }
+       ]
       },
       {
        "en": "pace",
@@ -18172,7 +19001,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "They ___ the plan for two hours.",
+         "debated",
+         "debate"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "debate"
+        },
+        {
+         "type": "形容词",
+         "word": "debatable"
+        },
+        {
+         "type": "过去式",
+         "word": "debated"
+        },
+        {
+         "type": "复数",
+         "word": "debates"
+        }
+       ]
       },
       {
        "en": "finding",
@@ -18235,7 +19089,32 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The lake is ___ made.",
+         "artificially",
+         "artificial"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "artificial"
+        },
+        {
+         "type": "副词",
+         "word": "artificially"
+        },
+        {
+         "type": "复数",
+         "word": "artificialness"
+        },
+        {
+         "type": "名词",
+         "word": "artificiality"
+        }
+       ]
       },
       {
        "en": "rubber",
@@ -18780,8 +19659,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 4 Living with technology",
@@ -18952,7 +19830,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "The storm may ___ the village.",
+         "threaten",
+         "threat"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "threaten"
+        },
+        {
+         "type": "名词",
+         "word": "threat"
+        },
+        {
+         "type": "形容词",
+         "word": "threatening"
+        },
+        {
+         "type": "过去式",
+         "word": "threatened"
+        }
+       ]
       },
       {
        "en": "commit",
@@ -19069,18 +19972,6 @@
        ],
        "plural_q_ok": false,
        "verb_ok": true
-      },
-      {
-       "en": "to",
-       "cn": "向前；（门等）关上；到；向；（表示时间、方向）朝…方向；(To)人名；(柬)多；(中)脱(普通话·威妥玛)",
-       "plural_ok": false,
-       "pos": "adv",
-       "pos_all": [
-        "adv",
-        "n"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
       },
       {
        "en": "greedy",
@@ -19395,7 +20286,28 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "They ___ the treasure under the tree.",
+         "buried",
+         "bury"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "bury"
+        },
+        {
+         "type": "名词",
+         "word": "burial"
+        },
+        {
+         "type": "形容词",
+         "word": "buried"
+        }
+       ]
       },
       {
        "en": "fountain",
@@ -19549,19 +20461,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
-       "en": "of",
-       "cn": "关于；属于；…的；由…组成的",
-       "plural_ok": false,
-       "pos": "v",
-       "pos_all": [
-        "v",
-        "n"
+       "verb_ok": false,
+       "cl": [
+        [
+         "The plan is ___ impossible.",
+         "practically",
+         "practical"
+        ]
        ],
-       "plural_q_ok": false,
-       "verb_ok": false
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "practical"
+        },
+        {
+         "type": "名词",
+         "word": "practice"
+        },
+        {
+         "type": "副词",
+         "word": "practically"
+        },
+        {
+         "type": "名词",
+         "word": "practicality"
+        }
+       ]
       },
       {
        "en": "academic",
@@ -19688,7 +20613,6 @@
          "word": "annoyed"
         }
        ],
-       "v3": "annoys",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -19798,7 +20722,6 @@
       {
        "en": "envy",
        "cn": "嫉妒，妒忌；羡慕",
-       "v3": "envies",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -19820,8 +20743,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     }
    ]
   },
@@ -19863,7 +20785,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The two ideas are ___ different.",
+         "distinctly",
+         "distinct"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "distinct"
+        },
+        {
+         "type": "副词",
+         "word": "distinctly"
+        },
+        {
+         "type": "复数",
+         "word": "distinctness"
+        },
+        {
+         "type": "形容词",
+         "word": "distinctive"
+        }
+       ]
       },
       {
        "en": "territory",
@@ -19913,7 +20860,6 @@
          "word": "carved"
         }
        ],
-       "v3": "carves",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -20215,7 +21161,32 @@
         "n"
        ],
        "plural_q_ok": true,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "They live in ___ with nature.",
+         "harmony",
+         "harmony"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "harmony"
+        },
+        {
+         "type": "复数",
+         "word": "harmonies"
+        },
+        {
+         "type": "形容词",
+         "word": "harmonious"
+        },
+        {
+         "type": "副词",
+         "word": "harmoniously"
+        }
+       ]
       },
       {
        "en": "sustain",
@@ -20774,7 +21745,6 @@
          "word": "fetched"
         }
        ],
-       "v3": "fetches",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -20885,8 +21855,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 2 Out of this world",
@@ -21042,7 +22011,28 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "The teacher gave a fair ___ of our work.",
+         "evaluation",
+         "evaluate"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "evaluate"
+        },
+        {
+         "type": "名词",
+         "word": "evaluation"
+        },
+        {
+         "type": "过去式",
+         "word": "evaluated"
+        }
+       ]
       },
       {
        "en": "creature",
@@ -21092,20 +22082,6 @@
        "pos": "n",
        "pos_all": [
         "n",
-        "v"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": false
-      },
-      {
-       "en": "UP",
-       "cn": "起来；上涨；向上；在…之上；向…的较高处；涨的；起床的；向上的；上升；繁荣",
-       "plural_ok": false,
-       "pos": "adv",
-       "pos_all": [
-        "adv",
-        "n",
-        "adj",
         "v"
        ],
        "plural_q_ok": false,
@@ -21682,7 +22658,6 @@
       {
        "en": "dust",
        "cn": "灰尘；尘埃；尘土；撒；拂去灰尘",
-       "v3": "dusts",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -21734,8 +22709,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 3 Back to the past",
@@ -22019,7 +22993,32 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The project is ___ supported.",
+         "financially",
+         "financial"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "financial"
+        },
+        {
+         "type": "名词",
+         "word": "finance"
+        },
+        {
+         "type": "副词",
+         "word": "financially"
+        },
+        {
+         "type": "动词",
+         "word": "financing"
+        }
+       ]
       },
       {
        "en": "depart",
@@ -22256,7 +23255,32 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The ___ of the tickets is limited.",
+         "availability",
+         "available"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "available"
+        },
+        {
+         "type": "名词",
+         "word": "availability"
+        },
+        {
+         "type": "副词",
+         "word": "availabilities"
+        },
+        {
+         "type": "复数",
+         "word": "avail"
+        }
+       ]
       },
       {
        "en": "prison",
@@ -22409,14 +23433,14 @@
         }
        ],
        "plural_ok": true,
-       "pos": "n",
+       "pos": "adj",
        "pos_all": [
         "n",
         "adj",
         "adv",
         "v"
        ],
-       "plural_q_ok": true,
+       "plural_q_ok": false,
        "verb_ok": false
       },
       {
@@ -22637,29 +23661,6 @@
        "verb_ok": true
       },
       {
-       "en": "Be",
-       "cn": "是；有，存在；做，成为；发生；(Be)人名；(缅)拜；(日)部(姓)；(朝)培；(中非)贝",
-       "infl": [
-        {
-         "type": "过去式",
-         "word": "was"
-        },
-        {
-         "type": "过去分词",
-         "word": "been"
-        }
-       ],
-       "plural_ok": false,
-       "pos": "v",
-       "pos_all": [
-        "v",
-        "n",
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": true
-      },
-      {
        "en": "chaos",
        "cn": "混沌，混乱",
        "plural_ok": false,
@@ -22799,7 +23800,6 @@
          "word": "prayed"
         }
        ],
-       "v3": "prays",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -22898,8 +23898,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 4 Protecting our heritage sites",
@@ -23111,19 +24110,6 @@
         "n"
        ],
        "plural_q_ok": true,
-       "verb_ok": false
-      },
-      {
-       "en": "AM",
-       "cn": "是",
-       "plural_ok": false,
-       "pos": "n",
-       "pos_all": [
-        "n",
-        "adj",
-        "adv"
-       ],
-       "plural_q_ok": false,
        "verb_ok": false
       },
       {
@@ -23371,7 +24357,6 @@
       {
        "en": "dam",
        "cn": "控制；筑坝；水坝；障碍",
-       "v3": "dams",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -23483,7 +24468,6 @@
          "word": "interrupted"
         }
        ],
-       "v3": "interrupts",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -23644,7 +24628,32 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The sun shone ___.",
+         "intensely",
+         "intense"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "intense"
+        },
+        {
+         "type": "名词",
+         "word": "intensity"
+        },
+        {
+         "type": "副词",
+         "word": "intensely"
+        },
+        {
+         "type": "动词",
+         "word": "intensify"
+        }
+       ]
       },
       {
        "en": "primitive",
@@ -23772,7 +24781,28 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "The teacher ___ us a new task.",
+         "assigned",
+         "assign"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "assign"
+        },
+        {
+         "type": "名词",
+         "word": "assignment"
+        },
+        {
+         "type": "过去式",
+         "word": "assigned"
+        }
+       ]
       },
       {
        "en": "string",
@@ -23976,8 +25006,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     }
    ]
   },
@@ -24150,7 +25179,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "She is a ___ witness.",
+         "reliable",
+         "reliable"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "reliable"
+        },
+        {
+         "type": "名词",
+         "word": "reliability"
+        },
+        {
+         "type": "副词",
+         "word": "reliably"
+        },
+        {
+         "type": "名词",
+         "word": "relied"
+        }
+       ]
       },
       {
        "en": "worthwhile",
@@ -24194,7 +25248,6 @@
          "word": "blessed"
         }
        ],
-       "v3": "blesses",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -24347,7 +25400,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "The contract is ___ binding.",
+         "legally",
+         "legal"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "legal"
+        },
+        {
+         "type": "副词",
+         "word": "legally"
+        },
+        {
+         "type": "动词",
+         "word": "legalize"
+        },
+        {
+         "type": "名词",
+         "word": "legality"
+        }
+       ]
       },
       {
        "en": "principle",
@@ -24441,7 +25519,6 @@
          "word": "resigned"
         }
        ],
-       "v3": "resigns",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -25024,7 +26101,6 @@
       {
        "en": "jade",
        "cn": "玉，翡翠",
-       "v3": "jades",
        "plural_ok": false,
        "pos": "n",
        "pos_all": [
@@ -25118,8 +26194,7 @@
        "plural_q_ok": false,
        "verb_ok": true
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 2 Understanding each other",
@@ -25642,7 +26717,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "His ___ in class improved.",
+         "behavior",
+         "behave"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "behave"
+        },
+        {
+         "type": "名词",
+         "word": "behavior"
+        },
+        {
+         "type": "形容词",
+         "word": "behavioral"
+        },
+        {
+         "type": "过去式",
+         "word": "behaved"
+        }
+       ]
       },
       {
        "en": "tolerate",
@@ -25769,7 +26869,32 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "The project needs close ___.",
+         "cooperation",
+         "cooperate"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "cooperate"
+        },
+        {
+         "type": "名词",
+         "word": "cooperation"
+        },
+        {
+         "type": "形容词",
+         "word": "cooperative"
+        },
+        {
+         "type": "过去式",
+         "word": "cooperated"
+        }
+       ]
       },
       {
        "en": "cite",
@@ -26127,8 +27252,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 3 Careers and skills",
@@ -26202,7 +27326,6 @@
          "word": "earned"
         }
        ],
-       "v3": "earns",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -26225,7 +27348,6 @@
          "word": "attained"
         }
        ],
-       "v3": "attains",
        "plural_ok": false,
        "pos": "v",
        "pos_all": [
@@ -26827,7 +27949,32 @@
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "She ___ for the final last year.",
+         "qualified",
+         "qualify"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "名词",
+         "word": "qualification"
+        },
+        {
+         "type": "动词",
+         "word": "qualify"
+        },
+        {
+         "type": "形容词",
+         "word": "qualified"
+        },
+        {
+         "type": "复数",
+         "word": "qualifications"
+        }
+       ]
       },
       {
        "en": "swing",
@@ -27031,7 +28178,32 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "He spoke ___ to the guest.",
+         "rudely",
+         "rude"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "rude"
+        },
+        {
+         "type": "名词",
+         "word": "rudeness"
+        },
+        {
+         "type": "副词",
+         "word": "rudely"
+        },
+        {
+         "type": "形容词",
+         "word": "ruder"
+        }
+       ]
       },
       {
        "en": "justify",
@@ -27136,7 +28308,28 @@
         "adj"
        ],
        "plural_q_ok": false,
-       "verb_ok": false
+       "verb_ok": false,
+       "cl": [
+        [
+         "He was ___ sorry.",
+         "genuinely",
+         "genuine"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "形容词",
+         "word": "genuine"
+        },
+        {
+         "type": "副词",
+         "word": "genuinely"
+        },
+        {
+         "type": "名词",
+         "word": "genuineness"
+        }
+       ]
       },
       {
        "en": "yawn",
@@ -27175,7 +28368,28 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "The police ___ the goods.",
+         "seized",
+         "seize"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "seize"
+        },
+        {
+         "type": "名词",
+         "word": "seizure"
+        },
+        {
+         "type": "过去式",
+         "word": "seized"
+        }
+       ]
       },
       {
        "en": "corporate",
@@ -27279,8 +28493,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     },
     {
      "name": "Unit 4 Never too old to learn",
@@ -27371,14 +28584,14 @@
         }
        ],
        "plural_ok": false,
-       "pos": "v",
+       "pos": "adj",
        "pos_all": [
         "v",
         "adj",
         "n"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": false
       },
       {
        "en": "resolve",
@@ -27521,7 +28734,28 @@
         "v"
        ],
        "plural_q_ok": false,
-       "verb_ok": true
+       "verb_ok": true,
+       "cl": [
+        [
+         "My ___ ends next month.",
+         "subscription",
+         "subscribe"
+        ]
+       ],
+       "clForms": [
+        {
+         "type": "动词",
+         "word": "subscribe"
+        },
+        {
+         "type": "名词",
+         "word": "subscription"
+        },
+        {
+         "type": "过去式",
+         "word": "subscribed"
+        }
+       ]
       },
       {
        "en": "concrete",
@@ -28218,29 +29452,6 @@
        "verb_ok": false
       },
       {
-       "en": "Be",
-       "cn": "是；有，存在；做，成为；发生；(Be)人名；(缅)拜；(日)部(姓)；(朝)培；(中非)贝",
-       "infl": [
-        {
-         "type": "过去式",
-         "word": "was"
-        },
-        {
-         "type": "过去分词",
-         "word": "been"
-        }
-       ],
-       "plural_ok": false,
-       "pos": "v",
-       "pos_all": [
-        "v",
-        "n",
-        "adj"
-       ],
-       "plural_q_ok": false,
-       "verb_ok": true
-      },
-      {
        "en": "professor",
        "cn": "教授",
        "infl": [
@@ -28361,8 +29572,7 @@
        "plural_q_ok": false,
        "verb_ok": false
       }
-     ],
-     "phrases": []
+     ]
     }
    ]
   }
