@@ -270,6 +270,7 @@ def main():
 
     html = tpl.replace("const DATA = __DATA__;",
                        "const DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";")
+    html = re.sub(r'<base\s+href="[^"]*">', '<base href="./">', html, count=1)
     html = (html.replace("__TOTAL_WORDS__", str(total_words))
                 .replace("__TOTAL_INFL__", str(total_infl))
                 .replace("__TITLE__", args.title))
