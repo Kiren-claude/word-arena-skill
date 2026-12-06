@@ -20,8 +20,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid #f3cf7a;outline-offset:3px}
 button:disabled{cursor:not-allowed}
 #app{position:relative;width:100vw;height:100dvh;min-height:600px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 0%,#3a1d68 0,#160a2b 60%,#0d0518 100%)}
-.screen{position:absolute;inset:0;z-index:3;display:none;flex-direction:column}
+.screen{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;transition:opacity .18s ease,transform .18s ease}
 .screen.active{display:flex}
+.screen.screen-out{opacity:0;transform:translateY(-6px);pointer-events:none}
+.screen.screen-in{opacity:0;transform:translateY(8px)}
+#pageEnter{position:fixed;inset:0;z-index:99999;background:#0d0518;pointer-events:none;opacity:1;transition:opacity .38s ease}
+#pageEnter.gone{opacity:0}
+#app{transition:opacity .26s ease}
+body.page-leaving #app{opacity:0;pointer-events:none}
 #worldHome{position:absolute;inset:0;z-index:0;pointer-events:none}
 #worldHome svg{width:100%;height:100%;display:block}
 #worldHome::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#0d051888 100%)}
@@ -1371,9 +1377,85 @@ button:disabled{cursor:not-allowed}
 .chip{padding:clamp(4px,.55vh,6px) clamp(6px,.55vw,8px);font-size:clamp(10.5px,.72vw,11.5px);gap:4px}
 .chip i{width:9px;height:9px;flex:0 0 9px}
 @media(max-width:1100px){.chip i{display:none}}
+
+/* PHONE_LANDSCAPE_FIX: 手机横屏矮视口，压缩首页，保证底部入口可见 */
+@media (orientation:landscape) and (max-height:520px){
+  #screen-home{overflow:hidden;}
+  .home-inner{padding:10px 12px 6px;}
+  .home-top{min-height:0;height:66px;align-items:center;flex:0 0 66px;}
+  .logo-wrap{margin:8px 0 0;transform:scale(.64);transform-origin:top center;}
+  .logo-text{font-size:50px;}
+  .logo-ribbon{margin-top:2px;padding:2px 22px;font-size:10px;letter-spacing:.25em;}
+  .home-user{top:6px;left:12px;padding:4px 8px 4px 4px;max-width:170px;transform:scale(.82);transform-origin:top left;}
+  .hu-avatar{width:26px;height:26px;font-size:12px;}
+  .hu-meta b{font-size:11px;}
+  .hu-meta em{display:none;}
+  .home-actions{top:6px;right:12px;transform:scale(.8);transform-origin:top right;}
+  .mode-row{margin-top:2px;gap:16px;flex:0 0 auto;}
+  .mode-card{width:clamp(200px,25vw,250px);height:200px;padding:6px;border-radius:14px;}
+  .mode-card .inner{padding:8px 10px 8px;border-radius:10px;}
+  .mode-card .badge{width:64px;height:72px;margin-top:0;}
+  .mode-card h3{font-size:19px;margin-top:2px;}
+  .mode-card p{font-size:9px;line-height:1.3;margin:2px 2px 0;}
+  .mode-card .go{min-width:104px;padding:5px 10px;font-size:10px;margin-bottom:0;}
+  .home-links{margin-top:6px;margin-bottom:0;gap:6px;flex-wrap:nowrap;}
+  .home-links .btn-dark{font-size:10px;padding:5px 8px;border-radius:7px;}
+  .team-tag,.home-troop{display:none;}
+}
+
+/* PHONE_LANDSCAPE_FIX: 对战页压缩，保证手机横屏能看到选项与兵营 */
+@media (orientation:landscape) and (max-height:520px){
+  #screen-battle{grid-template-rows:42px minmax(58px,84px) 230px 18px;}
+  .battle-hud{padding:2px 8px 0;gap:4px;}
+  .castle-ico{width:26px;height:30px;flex-basis:26px;}
+  .hp-name{font-size:8px;}
+  .hp-num{font-size:10px;}
+  .hp-top{gap:4px;margin-bottom:1px;}
+  .hpbar{height:10px;padding:1px;}
+  .timer-medal{min-width:84px;height:32px;padding:0 8px;border-width:1px;}
+  .timer-medal .t-num{font-size:16px;}
+  .timer-medal .t-label{font-size:7px;}
+  .battlefield{margin:2px 6px 0;border-width:1px;}
+  .qpanels{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:2px 5px 1px;gap:5px;}
+  .qpanel{height:100%;min-width:0;padding:3px 4px 4px;border-width:1px;border-radius:8px;overflow:hidden;}
+  .qinner{min-width:0;}
+  .qhead{min-width:0;overflow:hidden;}
+  .qcombo{display:none;}
+  .qmode{display:none;}
+  .qpanel-banner{top:-9px;gap:4px;}
+  .qpanel-banner::before,.qpanel-banner::after{width:16px;height:18px;}
+  .qteam{font-size:7px;padding:1px 5px;}
+  .qmode{font-size:7px;}
+  .qinner{margin-top:8px;padding:3px 5px 4px;border-width:1px;border-radius:6px;}
+  .qhead{min-height:16px;gap:3px;}
+  .qtag,.qcombo,.qgold,.qno{font-size:7px;padding:1px 4px;}
+  .qstem{min-height:28px;padding:2px 4px;}
+  .qstem .en{font-size:15px;line-height:1;}
+  .qstem .cn{font-size:7px;margin-top:1px;}
+  .qopts{grid-template-rows:repeat(2,28px);gap:3px;margin-top:3px;}
+  .opt{font-size:8px;padding:1px 3px;gap:2px;border-width:1px;border-radius:4px;}
+  .opt .k{width:12px;height:12px;flex-basis:12px;font-size:6px;}
+  .barracks{gap:2px;margin-top:2px;}
+  .ucard{height:24px;padding:0 2px;gap:2px;border-width:1px;border-radius:3px;}
+  .uc-ico{width:16px;height:20px;flex-basis:16px;}
+  .uc-txt b{font-size:7px;}
+  .uc-txt small{display:none;}
+  .uc-cost{font-size:7px;}
+  .uc-cost i{width:6px;height:6px;}
+  .qfoot{font-size:6px;padding-top:1px;margin-top:1px;}
+}
 </style>
 </head>
 <body>
+<div id="pageEnter" aria-hidden="true"></div>
+<script>
+(function(){
+  var el=document.getElementById("pageEnter");
+  if(!el) return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.remove(); return; }
+  requestAnimationFrame(function(){ el.classList.add("gone"); setTimeout(function(){ el.remove(); },450); });
+})();
+</script>
 <div id="app">
   <!-- ===================== SVG 素材库 ===================== -->
   <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
@@ -1932,6 +2014,7 @@ button:disabled{cursor:not-allowed}
       </div>
 
       <div class="home-links">
+        <button class="btn-dark" id="hubBack" type="button" onclick="location.href='https://4mfh55wbxs1ku.doubao.link/app/app_17keann35e6'">🏠 基地</button>
         <button class="btn-dark" id="openBank">📚 题库</button>
         <button class="btn-dark" id="openHistory">⚑ 对战记录</button>
         <button class="btn-dark" id="openRank">🏆 排行榜</button>
@@ -2465,11 +2548,43 @@ function openModal(html) {
   $("modalMask").classList.add("open");
 }
 function closeModal() { $("modalMask").classList.remove("open"); userModalAfter = null; }
+let screenTimer = null;
 function showScreen(name) {
   state.screen = name;
-  $$(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
+  const target = document.getElementById("screen-" + name);
+  const current = document.querySelector(".screen.active");
   $("worldHome").style.opacity = name === "battle" ? "0" : "1";
+  if (!target) return;
+  if (screenTimer) { clearTimeout(screenTimer); screenTimer = null; }
+  document.querySelectorAll(".screen.screen-in").forEach(s => s.classList.remove("screen-in"));
+  if (current === target) return;
+  if (!current || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    $$(".screen").forEach(s => s.classList.remove("active", "screen-out", "screen-in"));
+    target.classList.add("active");
+    return;
+  }
+  document.querySelectorAll(".screen.screen-out").forEach(s => s.classList.remove("screen-out"));
+  current.classList.add("screen-out");
+  screenTimer = setTimeout(() => {
+    $$(".screen").forEach(s => s.classList.toggle("active", s.id === target.id));
+    current.classList.remove("screen-out");
+    target.classList.add("screen-in");
+    setTimeout(() => target.classList.remove("screen-in"), 20);
+    screenTimer = null;
+  }, 180);
 }
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) document.body.classList.remove("page-leaving");
+});
+document.addEventListener("click", (e) => {
+  const back = e.target.closest("#hubBack");
+  if (!back || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); e.stopPropagation();
+  const href = "https://4mfh55wbxs1ku.doubao.link/app/app_17keann35e6";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { location.href = href; return; }
+  document.body.classList.add("page-leaving");
+  setTimeout(() => { location.href = href; }, 260);
+}, true);
 function goHome() {
   stopBattleTimers();
   stopCombat();
@@ -3611,7 +3726,7 @@ function attackCastle(u, side) {
     // 目标城堡在左侧时 x=12，在右侧时 x=88；不能反过来，否则子弹会飞回自己家
     const fake = { x: side === 0 ? 12 : 88, y: 34, dead: false };
     const p = { side: u.side, kind: u.kind, ptype, source: u, x: u.x, y: u.y - 2, x1: u.x, y1: u.y - 2, x2: fake.x, y2: fake.y, target: null, t: 0, dur: ptype === "orb" ? 0.5 : 0.3, dmg, splash: 0, castleSide: side };
-    const el = document.createElement("div"); el.className = "projectile " + ptype + " kind-" + kind; el.style.left = p.x + "%"; el.style.top = p.y + "%";
+    const el = document.createElement("div"); el.className = "projectile " + ptype + " kind-" + u.kind; el.style.left = p.x + "%"; el.style.top = p.y + "%";
     $("projectileLayer").appendChild(el); p.el = el; battle.projectiles.push(p);
     if (ptype === "arrow") sfx.arrow();
   }

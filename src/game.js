@@ -210,11 +210,43 @@ function openModal(html) {
   $("modalMask").classList.add("open");
 }
 function closeModal() { $("modalMask").classList.remove("open"); userModalAfter = null; }
+let screenTimer = null;
 function showScreen(name) {
   state.screen = name;
-  $$(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
+  const target = document.getElementById("screen-" + name);
+  const current = document.querySelector(".screen.active");
   $("worldHome").style.opacity = name === "battle" ? "0" : "1";
+  if (!target) return;
+  if (screenTimer) { clearTimeout(screenTimer); screenTimer = null; }
+  document.querySelectorAll(".screen.screen-in").forEach(s => s.classList.remove("screen-in"));
+  if (current === target) return;
+  if (!current || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    $$(".screen").forEach(s => s.classList.remove("active", "screen-out", "screen-in"));
+    target.classList.add("active");
+    return;
+  }
+  document.querySelectorAll(".screen.screen-out").forEach(s => s.classList.remove("screen-out"));
+  current.classList.add("screen-out");
+  screenTimer = setTimeout(() => {
+    $$(".screen").forEach(s => s.classList.toggle("active", s.id === target.id));
+    current.classList.remove("screen-out");
+    target.classList.add("screen-in");
+    setTimeout(() => target.classList.remove("screen-in"), 20);
+    screenTimer = null;
+  }, 180);
 }
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) document.body.classList.remove("page-leaving");
+});
+document.addEventListener("click", (e) => {
+  const back = e.target.closest("#hubBack");
+  if (!back || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); e.stopPropagation();
+  const href = "https://4mfh55wbxs1ku.doubao.link/app/app_17keann35e6";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { location.href = href; return; }
+  document.body.classList.add("page-leaving");
+  setTimeout(() => { location.href = href; }, 260);
+}, true);
 function goHome() {
   stopBattleTimers();
   stopCombat();
@@ -1356,7 +1388,7 @@ function attackCastle(u, side) {
     // 目标城堡在左侧时 x=12，在右侧时 x=88；不能反过来，否则子弹会飞回自己家
     const fake = { x: side === 0 ? 12 : 88, y: 34, dead: false };
     const p = { side: u.side, kind: u.kind, ptype, source: u, x: u.x, y: u.y - 2, x1: u.x, y1: u.y - 2, x2: fake.x, y2: fake.y, target: null, t: 0, dur: ptype === "orb" ? 0.5 : 0.3, dmg, splash: 0, castleSide: side };
-    const el = document.createElement("div"); el.className = "projectile " + ptype + " kind-" + kind; el.style.left = p.x + "%"; el.style.top = p.y + "%";
+    const el = document.createElement("div"); el.className = "projectile " + ptype + " kind-" + u.kind; el.style.left = p.x + "%"; el.style.top = p.y + "%";
     $("projectileLayer").appendChild(el); p.el = el; battle.projectiles.push(p);
     if (ptype === "arrow") sfx.arrow();
   }

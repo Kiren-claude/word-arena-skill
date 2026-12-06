@@ -13,8 +13,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid #f3cf7a;outline-offset:3px}
 button:disabled{cursor:not-allowed}
 #app{position:relative;width:100vw;height:100dvh;min-height:600px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 0%,#3a1d68 0,#160a2b 60%,#0d0518 100%)}
-.screen{position:absolute;inset:0;z-index:3;display:none;flex-direction:column}
+.screen{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;transition:opacity .18s ease,transform .18s ease}
 .screen.active{display:flex}
+.screen.screen-out{opacity:0;transform:translateY(-6px);pointer-events:none}
+.screen.screen-in{opacity:0;transform:translateY(8px)}
+#pageEnter{position:fixed;inset:0;z-index:99999;background:#0d0518;pointer-events:none;opacity:1;transition:opacity .38s ease}
+#pageEnter.gone{opacity:0}
+#app{transition:opacity .26s ease}
+body.page-leaving #app{opacity:0;pointer-events:none}
 #worldHome{position:absolute;inset:0;z-index:0;pointer-events:none}
 #worldHome svg{width:100%;height:100%;display:block}
 #worldHome::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#0d051888 100%)}

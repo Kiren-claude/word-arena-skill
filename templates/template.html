@@ -8,6 +8,15 @@
 <style>/*__CSS__*/</style>
 </head>
 <body>
+<div id="pageEnter" aria-hidden="true"></div>
+<script>
+(function(){
+  var el=document.getElementById("pageEnter");
+  if(!el) return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.remove(); return; }
+  requestAnimationFrame(function(){ el.classList.add("gone"); setTimeout(function(){ el.remove(); },450); });
+})();
+</script>
 <div id="app">
   <!-- ===================== SVG 素材库 ===================== -->
   <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
