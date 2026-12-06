@@ -526,10 +526,20 @@ function hasDerivFamily(w) {
 function hasInflTypes(w, types) {
   return !!(w.infl && w.infl.some(x => types.includes(x.type)));
 }
+// 复数题只认词库审计过的真名词复数：responds 是第三人称单数，不是复数。
+// plural_q_ok 由构建期词典审计写入；只有“辅音+y / +es / f→ves / 不规则”等
+// 有难度的复数才出题，book→books 这种简单 +s 不再单独出题。
+function pluralEligible(w) {
+  return !!(w && w.plural_q_ok === true && hasInflTypes(w, ["复数"]));
+}
+function verbEligible(w, type) {
+  return !!(w && w.verb_ok === true && hasInflTypes(w, inflTypesFor(type)));
+}
 function typeAvailable(t, pool) {
   if (t === "deriv") return pool.some(w => hasDerivFamily(w));
   if (t === "cloze") return pool.some(w => w.cl && w.cl.length);
-  if (t === "plural" || t === "past" || t === "pp") return pool.some(w => hasInflTypes(w, inflTypesFor(t)));
+  if (t === "plural") return pool.some(pluralEligible);
+  if (t === "past" || t === "pp") return pool.some(w => verbEligible(w, t));
   if (t === "infl") return pool.some(w => w.infl && w.infl.length);
   if (t === "letter") return pool.some(w => /^[a-z]{4,12}$/i.test(w.en));
   return pool.length > 0;
@@ -601,7 +611,8 @@ function wordPoolFor(side, excludeEn) {
 function pickWordFor(side, type, excludeEn) {
   let pool = wordPoolFor(side, excludeEn);
   const inflTypes = inflTypesFor(type);
-  if (inflTypes) pool = pool.filter(w => hasInflTypes(w, inflTypes));
+  if (type === "plural") pool = pool.filter(pluralEligible);
+  else if (inflTypes) pool = pool.filter(w => verbEligible(w, type));
   if (type === "deriv") pool = pool.filter(w => hasDerivFamily(w));
   else if (type === "cloze") pool = pool.filter(w => w.cl && w.cl.length);
   else if (type === "infl") pool = pool.filter(w => w.infl && w.infl.length);
@@ -631,30 +642,81 @@ function choiceQuestion(type, word, pool) {
   const options = shuffle([answer, ...distractors]);
   return { type, label: TYPE_DEF[type].label, stem: isEn2Cn ? word.en : shortCn(word.cn), sub: isEn2Cn ? "选出正确的中文释义" : "选出正确的英文单词", options, answer, word };
 }
-function wrongInflForms(base, type, correct) {
-  const b = String(base).toLowerCase(), out = [];
+const VALID_ALT_PLURALS = {
+  index: ["indexes", "indices"], appendix: ["appendixes", "appendices"],
+  cactus: ["cactuses", "cacti"], focus: ["focuses", "foci"],
+  fungus: ["funguses", "fungi"], nucleus: ["nucleuses", "nuclei"],
+  syllabus: ["syllabuses", "syllabi"], curriculum: ["curriculums", "curricula"],
+  formula: ["formulas", "formulae"], person: ["people", "persons"],
+  die: ["dice", "dies"], penny: ["pence", "pennies"], fish: ["fish", "fishes"],
+  deer: ["deer"], sheep: ["sheep"], series: ["series"], species: ["species"],
+  aircraft: ["aircraft"], means: ["means"], medium: ["media", "mediums"],
+  datum: ["data"], bacterium: ["bacteria"], criterion: ["criteria"],
+  phenomenon: ["phenomena"], analysis: ["analyses"], crisis: ["crises"],
+  thesis: ["theses"], axis: ["axes"], larva: ["larvae"], alumnus: ["alumni"],
+};
+const VALID_ALT_VERB_FORMS = {
+  learn: ["learned", "learnt"], dream: ["dreamed", "dreamt"],
+  burn: ["burned", "burnt"], spell: ["spelled", "spelt"],
+  smell: ["smelled", "smelt"], spill: ["spilled", "spilt"],
+  leap: ["leaped", "leapt"], plead: ["pleaded", "pled"],
+  hang: ["hung", "hanged"], lie: ["lay", "lain", "lied"],
+  shine: ["shone", "shined"], wake: ["woke", "waked"],
+  fit: ["fit", "fitted"], bet: ["bet", "betted"], quit: ["quit", "quitted"],
+  wet: ["wet", "wetted"], wed: ["wed", "wedded"], bid: ["bid", "bade", "bidden"],
+  broadcast: ["broadcast", "broadcasted"], forecast: ["forecast", "forecasted"],
+  cost: ["cost", "costed"], cut: ["cut"], hit: ["hit"], hurt: ["hurt"],
+  let: ["let"], put: ["put"], read: ["read"], set: ["set"], shut: ["shut"],
+  split: ["split"], spread: ["spread"], burst: ["burst"], cast: ["cast"],
+  thrust: ["thrust"], tear: ["teared"],
+};
+function wrongInflForms(base, type, correct, word) {
+  const b = String(base).toLowerCase(), c = String(correct).toLowerCase(), out = [];
   const add = (s) => {
     const v = String(s || "").toLowerCase();
-    if (!v || v === correct.toLowerCase() || out.includes(v) || !/^[a-z][a-z'-]*$/.test(v)) return;
+    if (!v || v === c || out.includes(v) || !/^[a-z][a-z'-]*$/.test(v)) return;
+    if (type === "复数") {
+      const alts = VALID_ALT_PLURALS[b];
+      if (alts && alts.includes(v)) return;
+    } else {
+      const alts = VALID_ALT_VERB_FORMS[b];
+      if (alts && alts.includes(v)) return;
+    }
     out.push(v);
   };
   if (type === "复数") {
-    add(b + "s"); add(b + "es"); add(b + "ies");
-    if (/[^aeiou]y$/.test(b)) add(b.slice(0, -1) + "ies");
-    if (/(s|x|ch|sh)$/.test(b)) add(b + "es");
-    add(b + b.slice(-1) + "s");
+    add(b + "s"); add(b + "es");
+    if (/[^aeiou]y$/.test(b)) { add(b.slice(0, -1) + "ys"); add(b.slice(0, -1) + "yes"); }
+    if (/fe$/.test(b)) { add(b.slice(0, -2) + "ves"); add(b.slice(0, -1) + "ves"); }
+    else if (/f$/.test(b)) { add(b.slice(0, -1) + "ves"); add(b + "ves"); }
+    if (["child", "man", "woman", "tooth", "foot", "mouse", "goose", "ox", "person"].includes(b)) {
+      add(b + "en"); add(b + "ren");
+    }
+    add(b + "ies");
+    if (/(s|x|ch|sh)$/.test(b)) { add(b + "ses"); add(b + "shes"); add(b + "ches"); add(b + "xes"); }
+    if (/o$/.test(b)) add(b + "os");
+    if (/is$/.test(b)) { add(b.slice(0, -2) + "es"); add(b + "ises"); }
+    add(b);
   } else if (type === "过去式" || type === "过去分词") {
-    add(b + "ed"); add(b + "d"); add(b + "ied");
+    add(b + "ed");
+    if (/(s|x|ch|sh|o)$/.test(b)) add(b + "es");
+    if (/[^aeiou][aeiou][^aeiouwxy]$/.test(b)) add(b + b.slice(-1) + "ing");
+    else if (/e$/.test(b)) add(b.slice(0, -1) + "ing");
+    else add(b + "ing");
+    add(b + "s");
+    add(b);
+    add(b + "d"); add(b + "ied");
     if (/[^aeiou]y$/.test(b)) add(b.slice(0, -1) + "ied");
     if (/[^aeiou][aeiou][^aeiouwxy]$/.test(b)) add(b + b.slice(-1) + "ed");
-  } else if (type === "动词") {
-    add(b + "ize"); add(b + "ify"); add(b + "en");
-  } else if (type === "名词") {
-    add(b + "ness"); add(b + "ment"); add(b + "ion"); add(b + "ity");
-  } else if (type === "形容词") {
-    add(b + "ful"); add(b + "ous"); add(b + "ive"); add(b + "able");
-  } else if (type === "副词") {
-    add(b + "ly"); add(b + "ily");
+    add(b + "es");
+  } else {
+    return [];
+  }
+  // Same-root siblings (past/pp/plural) are allowed as distractors; never
+  // pull a real form from another word.
+  for (const x of ((word && word.infl) || [])) {
+    if (x.type === type || !["过去式", "过去分词", "复数"].includes(x.type)) continue;
+    add(x.word);
   }
   return out;
 }
@@ -777,6 +839,7 @@ function realFormPool(type) {
   if (REAL_FORM_CACHE[type]) return REAL_FORM_CACHE[type];
   const seen = new Set(), out = [];
   DATA.themes.forEach(t => t.lessons.forEach(l => l.words.forEach(w => {
+    if (type === "复数" && !pluralEligible(w)) return;
     (w.infl || []).forEach(x => {
       if (x.type !== type) return;
       const v = String(x.word || "").toLowerCase();
@@ -788,6 +851,8 @@ function realFormPool(type) {
   return out;
 }
 function inflQuestion(word, pool, forcedTypes = null, typeId = "infl") {
+  if (typeId === "plural" && !pluralEligible(word)) return choiceQuestion("en2cn", word, pool);
+  if ((typeId === "past" || typeId === "pp") && !verbEligible(word, typeId)) return choiceQuestion("en2cn", word, pool);
   const countByType = {};
   for (const w of pool) for (const x of (w.infl || [])) countByType[x.type] = (countByType[x.type] || 0) + 1;
   const candidates = (word.infl || []).filter(x => !forcedTypes || forcedTypes.includes(x.type));
@@ -816,23 +881,12 @@ function inflQuestion(word, pool, forcedTypes = null, typeId = "infl") {
       push(v);
     }
   } else {
-    // 过去式/过去分词/复数优先用全库中真实存在的同类型词形，避免 -ed/-s 机械假形式。
-    for (const v of shuffle(realFormPool(f.type))) {
-      if (distractors.length >= 3) break;
-      push(v);
+    // 只从当前词的词根生成形近错误项：stop → stopped / stoped / stops。
+    // 不再从全库拉 boned、abused、cured 这类与题干无关的词。
+    wrongInflForms(word.en, f.type, answer, word).forEach(push);
+    for (const x of (word.infl || [])) {
+      if (x.type !== f.type) push(x.word);
     }
-    if (distractors.length < 3) {
-      for (const w of shuffle(pool)) {
-        if (distractors.length >= 3) break;
-        if (!w.infl) continue;
-        for (const x of shuffle(w.infl)) {
-          if (x.type === f.type && (!allowedTypes || allowedTypes.includes(x.type))) push(x.word);
-          if (distractors.length >= 3) break;
-        }
-      }
-    }
-    if (distractors.length < 3) wrongInflForms(word.en, f.type, answer).forEach(push);
-    for (const x of (word.infl || [])) push(x.word);
     while (distractors.length < 3) distractors.push(["—", "?", "…"][distractors.length]);
   }
   const sub = isDeriv ? "选出同源的正确词形"
@@ -901,7 +955,6 @@ const UNIT_DEF = {
   pyro: { name: "火法师", short: "火", sym: "unitPyro", role: "ranged", cost: 150, hp: 75, atk: 40, range: 17, speed: 3.0, cd: 2.1, castleRange: 14.5, projectile: "orb", splash: 5.5, burn: 6, burnTime: 3, fx: "burn", fxLabel: "灼烧 · 溅射" }
 };
 const UNIT_KEYS = ["swordsman", "guardian", "berserker", "archer", "frost", "pyro"];
-const UNIT_LIMIT = 10; // 每边最多 10 人，场上合计 20 人
 const GOLD_BASE = 45, GOLD_STEP = 5, GOLD_MAX_BONUS = 30;
 const LANE_TOP = [63, 63, 63];
 function goldGain(side) { return GOLD_BASE + Math.min(GOLD_MAX_BONUS, battle.streak[side] * GOLD_STEP); }
@@ -925,14 +978,27 @@ function renderScore() {
     if (el) el.textContent = battle.score[i] + " 分";
   });
 }
-function renderArmy() {
+function renderArmy(full = false) {
   [0, 1].forEach(i => {
     const el = $("combo" + (i + 1));
     if (el) el.innerHTML = `<b>${battle.streak[i]}</b> 连击 · 答对 +${goldGain(i)} 金币`;
     const g = $("gold" + (i + 1));
     if (g) { const b = g.querySelector("b"); if (b) b.textContent = battle.gold[i]; }
   });
-  renderBarracks();
+  // 出兵时只更新“买得起/买不起”的状态，不重建整个兵营。
+  // 重建按钮会打断连续点击，也会在单位多时制造大量无谓 DOM 开销。
+  if (full) renderBarracks();
+  else syncBarracks();
+}
+function syncBarracks() {
+  [0, 1].forEach(side => {
+    const box = $("barracks" + (side + 1));
+    if (!box) return;
+    box.querySelectorAll(".ucard").forEach(btn => {
+      const d = UNIT_DEF[btn.dataset.kind];
+      if (d) btn.classList.toggle("poor", battle.gold[side] < d.cost);
+    });
+  });
 }
 function renderBarracks() {
   [0, 1].forEach(side => {
@@ -960,7 +1026,6 @@ function deployUnit(side, kind, auto = false) {
   const now = performance.now();
   if (now < (battle.deployCd[side] || 0)) return false;
   if (battle.gold[side] < def.cost) { toast(`金币不足：${def.name}需要 ${def.cost}`); return false; }
-  if (activeUnits(side).length >= UNIT_LIMIT) { toast(`本边兵力已满（每边最多 ${UNIT_LIMIT} 人）`); return false; }
   const u = spawnUnit(side, kind);
   if (!u) return false;
   battle.gold[side] -= def.cost;
@@ -1099,10 +1164,6 @@ function updateUnitBar(u) {
   u.el.classList.toggle("enraged", u.kind === "berserker" && u.hp / u.maxHp < 0.4);
 }
 function spawnUnit(side, kindOverride) {
-  if (activeUnits(side).length >= UNIT_LIMIT) {
-    setBattleMsg(`${side === 0 ? "A" : "B"} 队兵力已满（每边最多 ${UNIT_LIMIT} 人）`);
-    return null;
-  }
   const kind = UNIT_DEF[kindOverride] ? kindOverride : "swordsman";
   const def = UNIT_DEF[kind];
   // 大草坪：完全不设固定路线。出生点只在城门前，之后按敌我位置自由走位。
@@ -1128,7 +1189,7 @@ function spawnUnit(side, kindOverride) {
   battle.stats.spawned[side]++;
   updateUnitBar(u);
   gatePulse(side);
-  renderArmy(); renderProgress();
+  renderProgress();
   return u;
 }
 function showComboBanner(side, kind) {
@@ -1360,7 +1421,6 @@ function separateUnits() {
           a.x = clamp(a.x - sx * px, 10, 90);
           b.x = clamp(b.x + sx * px, 10, 90);
         }
-        placeUnit(a); placeUnit(b);
       }
     }
   });
@@ -1375,8 +1435,10 @@ function separateUnits() {
     const sy = dy === 0 ? (b.id % 2 ? 1 : -1) : Math.sign(dy);
     a.x = clamp(a.x - sx * px, 10, 90); b.x = clamp(b.x + sx * px, 10, 90);
     a.y = clamp(a.y - sy * py, FIELD_Y_MIN, FIELD_Y_MAX); b.y = clamp(b.y + sy * py, FIELD_Y_MIN, FIELD_Y_MAX);
-    placeUnit(a); placeUnit(b);
   }
+  // 位置全部算完后再统一写 DOM。原来每处理一对就写两次 left/top，
+  // 单位一多会触发大量同步布局，帧率会明显下降。
+  left.concat(right).forEach(placeUnit);
 }
 function updateCombat(dt) {
   [0, 1].forEach(side => {
@@ -1384,7 +1446,10 @@ function updateCombat(dt) {
     const castleX = side === 0 ? 86.5 : 13.5;
     const melee = own.filter(u => UNIT_DEF[u.kind].role === "melee" && !u.dead);
     // 远程以“最前排近战”为基准。新兵从城门出生，不会改变最前排，所以远程不会突然后退。
-    const frontX = melee.length ? (side === 0 ? Math.max(...melee.map(u => u.x)) : Math.min(...melee.map(u => u.x))) : null;
+    let frontX = null;
+    for (const u of melee) {
+      if (frontX == null || (side === 0 ? u.x > frontX : u.x < frontX)) frontX = u.x;
+    }
     // 近战打二维距离最近的敌人：敌人扎堆时自然聚成一团，也不会绕开贴脸的敌人。
     own.forEach(u => {
       if (u.dead) return;
@@ -1481,7 +1546,10 @@ function combatLoop(now) {
   if (!battle.lastFrame) battle.lastFrame = now;
   const dt = Math.min(0.05, (now - battle.lastFrame) / 1000);
   battle.lastFrame = now;
-  if (battle.phase === "fight") updateCombat(dt);
+  if (battle.phase === "fight") {
+    // 单帧异常不能让整个 RAF 循环断掉，否则战场会永久停住。
+    try { updateCombat(dt); } catch (err) { console.error("combat frame error", err); }
+  }
   battle.raf = requestAnimationFrame(combatLoop);
 }
 function startCombatLoop() {
@@ -1762,7 +1830,7 @@ function startBattle() {
   $("team1").textContent = state.mode === "solo" ? currentUser.name : "A 队";
   $("team2").textContent = state.mode === "solo" ? "B 队 · AI" : "B 队";
   $("p2Name").textContent = state.mode === "solo" ? `B 队 · AI ${DIFF[state.difficulty].label}` : "B 队 · 深紫";
-  renderHp(); renderScore(); renderArmy(); renderProgress();
+  renderHp(); renderScore(); renderArmy(true); renderProgress();
   showScreen("battle");
   startCombatLoop();
   startBgm();

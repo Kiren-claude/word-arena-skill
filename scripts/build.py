@@ -120,11 +120,20 @@ def merge_wordlab_fields(item, entry):
     infl = item.setdefault("infl", [])
     if entry.get("pos"):
         item["pos"] = clean_text(entry.get("pos"))
+    for flag in ("pos_all", "plural_q_ok", "verb_ok"):
+        if entry.get(flag) is not None:
+            item[flag] = entry[flag]
     for pair in entry.get("wf", []) or []:
         if isinstance(pair, (list, tuple)) and len(pair) >= 2:
             add_infl(infl, POS_MAP.get(str(pair[0]).lower(), str(pair[0])), pair[1])
-    if entry.get("pl"):
+    # 只有审计通过的名词复数才允许进入题库；responds 这类第三人称单数不写入“复数”。
+    if entry.get("pl") and entry.get("plural_ok") is True:
         add_infl(infl, "复数", entry["pl"])
+    if entry.get("plural_ok") is not None:
+        item["plural_ok"] = bool(entry["plural_ok"])
+    elif any(x.get("type") == "复数" for x in infl):
+        # 旧 wordlab 没有审计标记时，不从它新增复数题；数据里已有的合法 infl 仍保留。
+        item["plural_ok"] = True
     if entry.get("past"):
         add_infl(infl, "过去式", entry["past"])
     if entry.get("pp"):
@@ -194,6 +203,15 @@ def main():
                         add_infl(infl, f.get("type"), f.get("word"))
                 if infl:
                     item["infl"] = infl
+                # 源数据里的审计标记必须保留，否则重建后复数门禁会失效
+                if w.get("plural_ok") is not None:
+                    item["plural_ok"] = bool(w["plural_ok"])
+                elif any(x.get("type") == "复数" for x in infl):
+                    item["plural_ok"] = True
+                # 词性与出题资格必须保留，避免重建后退回“有词形就出题”。
+                for flag in ("pos", "pos_all", "plural_q_ok", "verb_ok"):
+                    if w.get(flag) is not None:
+                        item[flag] = w[flag]
                 merge_wordlab_fields(item, wordlab.get(key))
                 # flat words may carry wordlab-style fields directly
                 if any(k in w for k in ("wf", "pl", "past", "pp")):
