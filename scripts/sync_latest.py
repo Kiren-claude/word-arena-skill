@@ -10,7 +10,6 @@ OUT = ROOT / "assets" / "word-arena.template.html"
 DATA = ROOT / "data" / "yilin-words.clean.json"
 
 html = urlopen(Request(URL, headers={"User-Agent": "word-arena-skill-sync/1.0"}), timeout=120).read().decode("utf-8")
-
 data_line = next((x for x in html.splitlines() if x.startswith("const DATA = ") and x.rstrip().endswith(";")), None)
 if not data_line:
     raise SystemExit("DATA constant missing")
@@ -27,6 +26,7 @@ for i, line in enumerate(lines):
         break
 if n != 1 or hit != 1:
     raise SystemExit(f"template markers missing: title={n} data={hit}")
+OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 bp = ROOT / "scripts" / "build.py"
@@ -45,4 +45,17 @@ bp.write_text(s, encoding="utf-8")
 (RH := ROOT / "agents").mkdir(exist_ok=True)
 (RH / "doubao.yaml").write_text("interface:\n  display_name: 单词竞技场\n", encoding="utf-8")
 (RH / "openai.yaml").write_text("interface:\n  display_name: 单词竞技场\n", encoding="utf-8")
-print(f"template={OUT.stat().st_size} data={DATA.stat().st_size}")
+
+sp = ROOT / "SKILL.md"
+t = sp.read_text(encoding="utf-8")
+if "display_name: 单词竞技场" not in t:
+    t = t.replace("name: word-arena\n", "name: word-arena\ndisplay_name: 单词竞技场\n", 1)
+t = re.sub(r"^# .+$", "# 单词竞技场", t, count=1, flags=re.M)
+if "**AI 出题**" not in t:
+    t = t.replace("- **双人同屏**：A/B 两块答题板，先答对先出兵，适合课堂投屏。",
+                  "- **双人同屏**：A/B 两块答题板，先答对先出兵，适合课堂投屏。\n- **AI 出题**：右下角「⚡ AI 出题」默认关闭；可接硅基流动、智谱、百度千帆、本地模拟或自定义 OpenAI 兼容接口。API Key 只存本机浏览器，对局中按钮自动隐藏。\n- **基地入口**：首页底部「🏠 基地」跳回词库整合页。", 1)
+t = t.replace("在线榜端点在 `src/game.js` 顶部：", "在线榜端点在模板内联脚本顶部：")
+t = t.replace("`templates/template.html`", "`assets/word-arena.template.html`")
+t = t.replace("`src/style.css`、`src/game.js`", "`assets/word-arena.template.html`")
+sp.write_text(t, encoding="utf-8")
+print(f"template={OUT.stat().st_size} data={DATA.stat().st_size} skill={sp.stat().st_size}")
