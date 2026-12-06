@@ -205,11 +205,19 @@ function toast(msg) {
   const el = $("toast"); el.textContent = msg; el.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
 }
-function openModal(html) {
+let modalNoDismiss = false;
+function openModal(html, opts) {
+  modalNoDismiss = !!(opts && opts.noDismiss);
+  $("modalBox").classList.toggle("no-close", modalNoDismiss);
   $("modalBody").innerHTML = html;
   $("modalMask").classList.add("open");
 }
-function closeModal() { $("modalMask").classList.remove("open"); userModalAfter = null; }
+function closeModal() {
+  modalNoDismiss = false;
+  $("modalBox").classList.remove("no-close");
+  $("modalMask").classList.remove("open");
+  userModalAfter = null;
+}
 let screenTimer = null;
 function showScreen(name) {
   state.screen = name;
@@ -561,8 +569,9 @@ function hasInflTypes(w, types) {
 // 复数题只认词库审计过的真名词复数：responds 是第三人称单数，不是复数。
 // plural_q_ok 由构建期词典审计写入；只有“辅音+y / +es / f→ves / 不规则”等
 // 有难度的复数才出题，book→books 这种简单 +s 不再单独出题。
+const NO_PLURAL={loss:1,beauty:1,strength:1,wisdom:1,confidence:1,patience:1,courage:1,happiness:1,sadness:1,anger:1,love:1,friendship:1,wealth:1,health:1,fun:1,education:1,literature:1,poetry:1,art:1,housework:1,bread:1,milk:1,tea:1,coffee:1,sugar:1,salt:1,paper:1,glass:1,wood:1,iron:1,steel:1,cotton:1,wool:1,silk:1,oil:1,gas:1,air:1,oxygen:1,electricity:1,light:1,heat:1,time:1,space:1,work:1,success:1,failure:1,experience:1};
 function pluralEligible(w) {
-  return !!(w && w.plural_q_ok === true && hasInflTypes(w, ["复数"]));
+  return !!(w && w.plural_q_ok === true && !NO_PLURAL[String(w.en||"").toLowerCase()] && hasInflTypes(w, ["复数"]));
 }
 function verbEligible(w, type) {
   return !!(w && w.verb_ok === true && hasInflTypes(w, inflTypesFor(type)));
@@ -836,6 +845,7 @@ function clozeQuestion(word, pool) {
   const answer = String(c[1] || "").toLowerCase();
   const base = String(c[2] || word.en).toLowerCase();
   if (!answer || !base) return choiceQuestion("en2cn", word, pool);
+  if (NO_PLURAL[String(word.en||"").toLowerCase()] && (word.infl||[]).some(x => x.type === "复数" && String(x.word||"").toLowerCase() === answer)) return choiceQuestion("en2cn", word, pool);
   const answerType = clozeTypeOf(word, answer) || clozePosOf(answer);
   const seen = new Set([answer]);
   const distractors = [];
@@ -1932,10 +1942,10 @@ function endBattle(reason) {
   openModal(`<div class="result-hero"><svg class="crown" viewBox="0 0 120 90"><use href="#crown"/></svg><h2>${esc(title)}</h2><p>${esc(sub)} · ${esc(selectedUnitLabel())}</p>
       <div class="result-stage">${state.mode === "solo" ? `到达第 ${stage} 关 · 答对 ${battle.correct[0]} 题` : `本局 ${battle.qNo[0]} 题`}</div></div>
     <div class="result-grid">${sideHtml}</div>
-    <div class="m-actions"><button class="btn-dark" id="resHome">返回首页</button>${state.mode === "solo" ? '<button class="btn-dark" id="resRank">看排行榜</button>' : ''}<button class="btn-gold" id="resAgain">再来一局</button></div>`);
+    <div class="m-actions"><button class="btn-dark" id="resHome">返回首页</button>${state.mode === "solo" ? '<button class="btn-dark" id="resRank">看排行榜</button>' : ''}<button class="btn-gold" id="resAgain">再来一局</button></div>`, { noDismiss: true });
   $("resAgain").addEventListener("click", () => { closeModal(); startBattle(); });
   $("resHome").addEventListener("click", goHome);
-  if ($("resRank")) $("resRank").addEventListener("click", () => openRank(state.difficulty));
+  if ($("resRank")) $("resRank").addEventListener("click", () => { goHome(); openRank(state.difficulty); });
 }
 
 /* ===================== 单人 AI 排行榜 ===================== */
@@ -2115,8 +2125,8 @@ function bind() {
   $("backSelect").addEventListener("click", () => { goSelect(); });
   $("toSetup").addEventListener("click", () => requireUser(goSetup));
   $("startBattle").addEventListener("click", startBattle);
-  $("modalClose").addEventListener("click", closeModal);
-  $("modalMask").addEventListener("click", (e) => { if (e.target === $("modalMask")) closeModal(); });
+  $("modalClose").addEventListener("click", () => { if (!modalNoDismiss) closeModal(); });
+  $("modalMask").addEventListener("click", (e) => { if (e.target === $("modalMask") && !modalNoDismiss) closeModal(); });
   $$("#rangeSeg button").forEach(b => b.addEventListener("click", () => {
     state.range = b.dataset.range; renderRange(); sfx.click();
   }));

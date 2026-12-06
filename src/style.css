@@ -293,6 +293,7 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 .modal h2{margin:0 0 4px;font-size:24px;color:#3b1d6e;letter-spacing:.06em}
 .modal .m-sub{margin:0 0 14px;color:#6b4a2a;font-size:12px;font-weight:700}
 .modal .m-close{position:absolute;top:10px;right:10px}
+.modal.no-close .m-close{display:none}
 .modal .m-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 .modal .book-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed #b98a3a66}
 .modal .book-row b{flex:none;min-width:110px;color:#3b1d6e;line-height:1.5}

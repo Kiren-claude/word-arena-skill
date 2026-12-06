@@ -300,6 +300,7 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 .modal h2{margin:0 0 4px;font-size:24px;color:#3b1d6e;letter-spacing:.06em}
 .modal .m-sub{margin:0 0 14px;color:#6b4a2a;font-size:12px;font-weight:700}
 .modal .m-close{position:absolute;top:10px;right:10px}
+.modal.no-close .m-close{display:none}
 .modal .m-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 .modal .book-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed #b98a3a66}
 .modal .book-row b{flex:none;min-width:110px;color:#3b1d6e;line-height:1.5}
@@ -1377,73 +1378,6 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 .chip{padding:clamp(4px,.55vh,6px) clamp(6px,.55vw,8px);font-size:clamp(10.5px,.72vw,11.5px);gap:4px}
 .chip i{width:9px;height:9px;flex:0 0 9px}
 @media(max-width:1100px){.chip i{display:none}}
-
-/* PHONE_LANDSCAPE_FIX: 手机横屏矮视口，压缩首页，保证底部入口可见 */
-@media (orientation:landscape) and (max-height:520px){
-  #screen-home{overflow:hidden;}
-  .home-inner{padding:10px 12px 6px;}
-  .home-top{min-height:0;height:66px;align-items:center;flex:0 0 66px;}
-  .logo-wrap{margin:8px 0 0;transform:scale(.64);transform-origin:top center;}
-  .logo-text{font-size:50px;}
-  .logo-ribbon{margin-top:2px;padding:2px 22px;font-size:10px;letter-spacing:.25em;}
-  .home-user{top:6px;left:12px;padding:4px 8px 4px 4px;max-width:170px;transform:scale(.82);transform-origin:top left;}
-  .hu-avatar{width:26px;height:26px;font-size:12px;}
-  .hu-meta b{font-size:11px;}
-  .hu-meta em{display:none;}
-  .home-actions{top:6px;right:12px;transform:scale(.8);transform-origin:top right;}
-  .mode-row{margin-top:2px;gap:16px;flex:0 0 auto;}
-  .mode-card{width:clamp(200px,25vw,250px);height:200px;padding:6px;border-radius:14px;}
-  .mode-card .inner{padding:8px 10px 8px;border-radius:10px;}
-  .mode-card .badge{width:64px;height:72px;margin-top:0;}
-  .mode-card h3{font-size:19px;margin-top:2px;}
-  .mode-card p{font-size:9px;line-height:1.3;margin:2px 2px 0;}
-  .mode-card .go{min-width:104px;padding:5px 10px;font-size:10px;margin-bottom:0;}
-  .home-links{margin-top:6px;margin-bottom:0;gap:6px;flex-wrap:nowrap;}
-  .home-links .btn-dark{font-size:10px;padding:5px 8px;border-radius:7px;}
-  .team-tag,.home-troop{display:none;}
-}
-
-/* PHONE_LANDSCAPE_FIX: 对战页压缩，保证手机横屏能看到选项与兵营 */
-@media (orientation:landscape) and (max-height:520px){
-  #screen-battle{grid-template-rows:42px minmax(58px,84px) 230px 18px;}
-  .battle-hud{padding:2px 8px 0;gap:4px;}
-  .castle-ico{width:26px;height:30px;flex-basis:26px;}
-  .hp-name{font-size:8px;}
-  .hp-num{font-size:10px;}
-  .hp-top{gap:4px;margin-bottom:1px;}
-  .hpbar{height:10px;padding:1px;}
-  .timer-medal{min-width:84px;height:32px;padding:0 8px;border-width:1px;}
-  .timer-medal .t-num{font-size:16px;}
-  .timer-medal .t-label{font-size:7px;}
-  .battlefield{margin:2px 6px 0;border-width:1px;}
-  .qpanels{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:2px 5px 1px;gap:5px;}
-  .qpanel{height:100%;min-width:0;padding:3px 4px 4px;border-width:1px;border-radius:8px;overflow:hidden;}
-  .qinner{min-width:0;}
-  .qhead{min-width:0;overflow:hidden;}
-  .qcombo{display:none;}
-  .qmode{display:none;}
-  .qpanel-banner{top:-9px;gap:4px;}
-  .qpanel-banner::before,.qpanel-banner::after{width:16px;height:18px;}
-  .qteam{font-size:7px;padding:1px 5px;}
-  .qmode{font-size:7px;}
-  .qinner{margin-top:8px;padding:3px 5px 4px;border-width:1px;border-radius:6px;}
-  .qhead{min-height:16px;gap:3px;}
-  .qtag,.qcombo,.qgold,.qno{font-size:7px;padding:1px 4px;}
-  .qstem{min-height:28px;padding:2px 4px;}
-  .qstem .en{font-size:15px;line-height:1;}
-  .qstem .cn{font-size:7px;margin-top:1px;}
-  .qopts{grid-template-rows:repeat(2,28px);gap:3px;margin-top:3px;}
-  .opt{font-size:8px;padding:1px 3px;gap:2px;border-width:1px;border-radius:4px;}
-  .opt .k{width:12px;height:12px;flex-basis:12px;font-size:6px;}
-  .barracks{gap:2px;margin-top:2px;}
-  .ucard{height:24px;padding:0 2px;gap:2px;border-width:1px;border-radius:3px;}
-  .uc-ico{width:16px;height:20px;flex-basis:16px;}
-  .uc-txt b{font-size:7px;}
-  .uc-txt small{display:none;}
-  .uc-cost{font-size:7px;}
-  .uc-cost i{width:6px;height:6px;}
-  .qfoot{font-size:6px;padding-top:1px;margin-top:1px;}
-}
 </style>
 </head>
 <body>
@@ -2014,7 +1948,6 @@ body.page-leaving #app{opacity:0;pointer-events:none}
       </div>
 
       <div class="home-links">
-        <button class="btn-dark" id="hubBack" type="button" onclick="location.href='https://4mfh55wbxs1ku.doubao.link/app/app_17keann35e6'">🏠 基地</button>
         <button class="btn-dark" id="openBank">📚 题库</button>
         <button class="btn-dark" id="openHistory">⚑ 对战记录</button>
         <button class="btn-dark" id="openRank">🏆 排行榜</button>
@@ -2543,11 +2476,19 @@ function toast(msg) {
   const el = $("toast"); el.textContent = msg; el.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
 }
-function openModal(html) {
+let modalNoDismiss = false;
+function openModal(html, opts) {
+  modalNoDismiss = !!(opts && opts.noDismiss);
+  $("modalBox").classList.toggle("no-close", modalNoDismiss);
   $("modalBody").innerHTML = html;
   $("modalMask").classList.add("open");
 }
-function closeModal() { $("modalMask").classList.remove("open"); userModalAfter = null; }
+function closeModal() {
+  modalNoDismiss = false;
+  $("modalBox").classList.remove("no-close");
+  $("modalMask").classList.remove("open");
+  userModalAfter = null;
+}
 let screenTimer = null;
 function showScreen(name) {
   state.screen = name;
@@ -2899,8 +2840,9 @@ function hasInflTypes(w, types) {
 // 复数题只认词库审计过的真名词复数：responds 是第三人称单数，不是复数。
 // plural_q_ok 由构建期词典审计写入；只有“辅音+y / +es / f→ves / 不规则”等
 // 有难度的复数才出题，book→books 这种简单 +s 不再单独出题。
+const NO_PLURAL={loss:1,beauty:1,strength:1,wisdom:1,confidence:1,patience:1,courage:1,happiness:1,sadness:1,anger:1,love:1,friendship:1,wealth:1,health:1,fun:1,education:1,literature:1,poetry:1,art:1,housework:1,bread:1,milk:1,tea:1,coffee:1,sugar:1,salt:1,paper:1,glass:1,wood:1,iron:1,steel:1,cotton:1,wool:1,silk:1,oil:1,gas:1,air:1,oxygen:1,electricity:1,light:1,heat:1,time:1,space:1,work:1,success:1,failure:1,experience:1};
 function pluralEligible(w) {
-  return !!(w && w.plural_q_ok === true && hasInflTypes(w, ["复数"]));
+  return !!(w && w.plural_q_ok === true && !NO_PLURAL[String(w.en||"").toLowerCase()] && hasInflTypes(w, ["复数"]));
 }
 function verbEligible(w, type) {
   return !!(w && w.verb_ok === true && hasInflTypes(w, inflTypesFor(type)));
@@ -3174,6 +3116,7 @@ function clozeQuestion(word, pool) {
   const answer = String(c[1] || "").toLowerCase();
   const base = String(c[2] || word.en).toLowerCase();
   if (!answer || !base) return choiceQuestion("en2cn", word, pool);
+  if (NO_PLURAL[String(word.en||"").toLowerCase()] && (word.infl||[]).some(x => x.type === "复数" && String(x.word||"").toLowerCase() === answer)) return choiceQuestion("en2cn", word, pool);
   const answerType = clozeTypeOf(word, answer) || clozePosOf(answer);
   const seen = new Set([answer]);
   const distractors = [];
@@ -4270,10 +4213,10 @@ function endBattle(reason) {
   openModal(`<div class="result-hero"><svg class="crown" viewBox="0 0 120 90"><use href="#crown"/></svg><h2>${esc(title)}</h2><p>${esc(sub)} · ${esc(selectedUnitLabel())}</p>
       <div class="result-stage">${state.mode === "solo" ? `到达第 ${stage} 关 · 答对 ${battle.correct[0]} 题` : `本局 ${battle.qNo[0]} 题`}</div></div>
     <div class="result-grid">${sideHtml}</div>
-    <div class="m-actions"><button class="btn-dark" id="resHome">返回首页</button>${state.mode === "solo" ? '<button class="btn-dark" id="resRank">看排行榜</button>' : ''}<button class="btn-gold" id="resAgain">再来一局</button></div>`);
+    <div class="m-actions"><button class="btn-dark" id="resHome">返回首页</button>${state.mode === "solo" ? '<button class="btn-dark" id="resRank">看排行榜</button>' : ''}<button class="btn-gold" id="resAgain">再来一局</button></div>`, { noDismiss: true });
   $("resAgain").addEventListener("click", () => { closeModal(); startBattle(); });
   $("resHome").addEventListener("click", goHome);
-  if ($("resRank")) $("resRank").addEventListener("click", () => openRank(state.difficulty));
+  if ($("resRank")) $("resRank").addEventListener("click", () => { goHome(); openRank(state.difficulty); });
 }
 
 /* ===================== 单人 AI 排行榜 ===================== */
@@ -4453,8 +4396,8 @@ function bind() {
   $("backSelect").addEventListener("click", () => { goSelect(); });
   $("toSetup").addEventListener("click", () => requireUser(goSetup));
   $("startBattle").addEventListener("click", startBattle);
-  $("modalClose").addEventListener("click", closeModal);
-  $("modalMask").addEventListener("click", (e) => { if (e.target === $("modalMask")) closeModal(); });
+  $("modalClose").addEventListener("click", () => { if (!modalNoDismiss) closeModal(); });
+  $("modalMask").addEventListener("click", (e) => { if (e.target === $("modalMask") && !modalNoDismiss) closeModal(); });
   $$("#rangeSeg button").forEach(b => b.addEventListener("click", () => {
     state.range = b.dataset.range; renderRange(); sfx.click();
   }));
