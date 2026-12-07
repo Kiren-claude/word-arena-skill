@@ -1943,7 +1943,10 @@ function startBattle() {
       app: "arena",
       words: battle.pool.map(w => ({
         en: w.en, cn: w.cn, pos: w.pos,
-        forms: (w.infl || []).map(x => ({ type: x.type, word: x.word })),
+        forms: [...(w.infl || []), ...(w.clForms || [])]
+          .filter(x => x && x.type && x.word)
+          .map(x => ({ type: x.type, word: x.word }))
+          .filter((x, i, arr) => arr.findIndex(y => y.type === x.type && y.word === x.word) === i),
         cloze: (w.cl || []).map(c => ({ sentence: c[0], answer: c[1], base: c[2] || w.en }))
       }))
     });
@@ -2595,9 +2598,15 @@ init();
     return out;
   }
 
+  function stemHasWord(stem,word){
+    var target=lower(word);
+    var tokens=String(stem||'').match(/[A-Za-z]+(?:'[A-Za-z]+)?/g)||[];
+    return tokens.some(function(x){return lower(x)===target;});
+  }
   function validate(q,it){
     if(!q||typeof q!=='object') return null;
     if(String(q.type||'')!==it.type) return null;
+    if(q.word&&lower(q.word)!==lower(it.en)) return null;
     if(it.type==='plural'&&arNoPlural(it.en)) return null;
     var opts=(q.options||[]).map(function(x){return String(x==null?'':x).trim();}).filter(Boolean);
     var ans=String(it.answer||'').trim();
@@ -2606,6 +2615,7 @@ init();
     if(finalOpts.length!==4) return null;
     var stem=String(q.stem||'').trim();
     if(!stem||stem.length>220) return null;
+    if(it.type!=='cloze'&&!stemHasWord(stem,it.en)) return null;
     if(it.type==='cloze'&&stem.indexOf('___')<0) return null;
     if(it.type==='cloze'&&/过去式|过去分词|现在分词|复数形式|名词形式|动词形式|形容词形式|副词形式|词性转换/.test(stem)) return null;
     if(it.type!=='cloze'&&!/[a-zA-Z]/.test(stem)) return null;
@@ -2638,7 +2648,9 @@ init();
       var arr=parseArray(content);
       var ok=0;
       arr.forEach(function(q,idx){
-        var it=items[Number(q&&q.i!=null?q.i:idx)]||items[idx];
+        var qWord=lower(q&&q.word||'');
+        var byWord=qWord?items.find(function(x){return lower(x.en)===qWord;}):null;
+        var it=byWord||items[Number(q&&q.i!=null?q.i:idx)]||items[idx];
         if(!it) return;
         var v=validate(q,it);
         if(!v) return;
