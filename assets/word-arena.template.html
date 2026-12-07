@@ -3684,9 +3684,9 @@ const UNIT_DEF = {
   guardian: { name: "盾卫", short: "盾", sym: "unitGuardian", role: "melee", cost: 75, hp: 320, atk: 6, range: 4.7, speed: 4.0, cd: 1.1, castleRange: 4.6, aura: 9, auraReduce: 0.15, fx: "aura", fxLabel: "15% 前排减伤光环" },
   berserker: { name: "狂战士", short: "狂", sym: "unitBerserker", role: "melee", cost: 120, hp: 180, atk: 24, range: 4.9, speed: 5.8, cd: 0.9, castleRange: 4.8, lifestealHeal: 5, lifestealChance: 0.6, enrage: 0.25, fx: "lifesteal", fxLabel: "60% 概率吸血 · 残血狂暴" },
   // 远程：血少、伤害高，贵的有减速 / 灼烧
-  archer: { name: "弓手", short: "弓", sym: "unitArcher", role: "ranged", cost: 60, hp: 55, atk: 24, range: 13, speed: 4.4, cd: 1.0, castleRange: 8.5, projectile: "arrow", fx: "none", fxLabel: "单体高伤" },
-  frost: { name: "冰法师", short: "冰", sym: "unitFrost", role: "ranged", cost: 120, hp: 80, atk: 30, range: 14.5, speed: 3.3, cd: 1.0, castleRange: 9, projectile: "orb", slow: 0.30, slowTime: 0.9, fx: "slow", fxLabel: "命中减速 30%" },
-  pyro: { name: "火法师", short: "火", sym: "unitPyro", role: "ranged", cost: 150, hp: 80, atk: 40, range: 16, speed: 3.0, cd: 1.0, castleRange: 11.5, projectile: "orb", splash: 4, burn: 6, burnTime: 3, fx: "burn", fxLabel: "灼烧 · 溅射" }
+  archer: { name: "弓手", short: "弓", sym: "unitArcher", role: "ranged", cost: 60, hp: 55, atk: 24, range: 13, speed: 4.4, cd: 1.0, castleRange: 10.5, projectile: "arrow", fx: "none", fxLabel: "单体高伤" },
+  frost: { name: "冰法师", short: "冰", sym: "unitFrost", role: "ranged", cost: 120, hp: 80, atk: 30, range: 14.5, speed: 3.3, cd: 1.0, castleRange: 11, projectile: "orb", slow: 0.30, slowTime: 0.9, fx: "slow", fxLabel: "命中减速 30%" },
+  pyro: { name: "火法师", short: "火", sym: "unitPyro", role: "ranged", cost: 150, hp: 80, atk: 40, range: 16, speed: 3.0, cd: 1.0, castleRange: 13.5, projectile: "orb", splash: 4, burn: 6, burnTime: 3, fx: "burn", fxLabel: "灼烧 · 溅射" }
 };
 const UNIT_KEYS = ["swordsman", "guardian", "berserker", "archer", "frost", "pyro"];
 const GOLD_BASE = 45, GOLD_STEP = 5, GOLD_MAX_BONUS = 30;
@@ -4361,7 +4361,7 @@ function updateCombat(dt) {
         }
       } else {
         if (def.role === "ranged") {
-          // 远程必须推进到目标城堡前的远程攻城线（弓手 8.5 / 冰法师 9 / 火法师 11.5 格），才允许攻城开火。
+          // 远程必须推进到目标城堡前的原始远程攻城线（弓手 10.5 / 冰法师 11 / 火法师 13.5 格），才允许攻城开火。
           const dist = Math.abs(castleX - u.x);
           if (dist > u.castleRange + .08) {
             setUnitMode(u, "walk"); unitDust(u);
