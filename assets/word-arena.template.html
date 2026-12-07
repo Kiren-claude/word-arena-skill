@@ -167,6 +167,7 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 .chip.on{background:#efe0ff;border-color:#7c3aed;color:#4c1d95}
 .chip.on i{background:#7c3aed;border-color:#4c1d95;box-shadow:inset 0 0 0 2px #fff}
 .chip.disabled{opacity:.45;text-decoration:line-through}
+.type-hint{margin-top:4px;font-size:9.5px;line-height:1.45;font-weight:700;color:#8a5a1a}
 .teams-col{display:flex;flex-direction:column;gap:8px;min-height:0}
 .team-parch{flex:1;padding:8px 10px;display:flex;flex-direction:column;min-height:0}
 .team-parch.a{border-color:#ef4444;box-shadow:inset 0 0 0 2px #fca5a555,0 2px 0 #fff9}
@@ -708,6 +709,13 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 .unit.side-a .unit-tier{background:linear-gradient(#dbeafe,#60a5fa);color:#0c2a5e}
 .unit.side-b .unit-tier{background:linear-gradient(#ffedd5,#fb923c);color:#5a1a08}
 .unit::before{content:"";position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);width:26px;height:7px;border-radius:50%;background:var(--glow,#a78bfa);filter:blur(3px);opacity:.7;z-index:-1}
+.rescue-ring{position:absolute;left:50%;top:51%;width:78%;height:78%;transform:translate(-50%,-50%);border:2px solid #ffd76a;border-radius:50%;box-shadow:0 0 10px #ffd76a,inset 0 0 9px #ffd76a88;opacity:0;pointer-events:none;z-index:4}
+.unit.rescue-invincible .rescue-ring{opacity:1;animation:rescueRingPulse 1s ease-in-out infinite}
+.unit.rescue-dr .rescue-ring{opacity:1;border-style:dashed;animation:rescueRingBlink .34s steps(2,end) infinite}
+.unit.rescue-block .unit-inner{filter:brightness(1.5) sepia(.45) saturate(2)}
+@keyframes rescueRingPulse{0%,100%{transform:translate(-50%,-50%) scale(.94);opacity:.72}50%{transform:translate(-50%,-50%) scale(1.06);opacity:1}}
+@keyframes rescueRingBlink{0%,100%{opacity:.22}50%{opacity:1}}
+.dmg-float.rescue-txt{color:#ffe9a8;font-size:14px;text-shadow:0 2px 0 #7a3b12,0 0 10px #ffb800}
 .unit.side-a{--glow:#38bdf8}.unit.side-b{--glow:#fb923c}
 .unit.side-b .unit-inner{opacity:1}
 /* 飞行物/命中 */
@@ -743,6 +751,11 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 .combo-banner.a{border-color:#f3cf7a;box-shadow:0 4px 0 #150a03,0 0 26px #ef444488}
 .combo-banner.b{border-color:#93c5fd;box-shadow:0 4px 0 #150a03,0 0 26px #3b82f688}
 .combo-banner.tier-cannon span{color:#fbbf24;text-shadow:0 0 12px #f59e0b}
+.combo-banner.rescue{border-color:#ffd76a;box-shadow:0 4px 0 #150a03,0 0 0 3px #ffd76a66,0 0 34px #ffb800;background:linear-gradient(180deg,#6b4308,#2b1803)}
+.combo-banner.rescue b{color:#ffe9a8}
+.combo-banner.rescue span{color:#fff6d5;text-shadow:0 0 10px #ffb800}
+.combo-banner.rescue.show{animation:rescueBannerFloat 2.6s ease-out forwards}
+@keyframes rescueBannerFloat{0%{opacity:0;transform:translate(-50%,-12px) scale(.86)}10%{opacity:1;transform:translate(-50%,0) scale(1.04)}20%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px) scale(.98)}}
 @keyframes bannerFloat{0%{opacity:0;transform:translate(-50%,-12px) scale(.86)}12%{opacity:1;transform:translate(-50%,0) scale(1.04)}22%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px) scale(.98)}}
 
 /* 开场3-2-1 */
@@ -840,8 +853,8 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 }
 @media (max-width:1100px){
   .qcombo{font-size:8px;padding:2px 5px}.qtag{font-size:8.5px;padding:2px 5px}.qscore{font-size:9px;padding:2px 5px}
-  .troop-row{grid-template-columns:44px 1fr auto;gap:7px}.troop-ico{width:40px;height:46px}.troop-ico svg{width:34px;height:40px}
-  .troop-row em{display:none}
+  .troop-row{grid-template-columns:54px minmax(0,1fr) auto;gap:6px}.troop-ico{width:54px;height:64px}.troop-ico svg{width:46px;height:56px}
+  .troop-row .troop-cost{display:inline-flex;font-size:10px;padding:3px 6px}
 }
 
 /* 题板底注 */
@@ -1081,6 +1094,8 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 .barracks{position:relative;z-index:2;flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);
   gap:5px;margin-top:5px;min-height:0}
 .barracks.ai{opacity:.72;pointer-events:none;filter:saturate(.75)}
+.barracks.rescue-ready .ucard{border-color:#ffcf5c!important;box-shadow:0 0 0 2px #ffcf5c,0 0 14px #ffcf5c,0 2px 0 #8a5a1a!important;animation:rescueCardGlow 1s ease-in-out infinite}
+@keyframes rescueCardGlow{0%,100%{box-shadow:0 0 0 2px #ffcf5c,0 0 12px #ffcf5c,0 2px 0 #8a5a1a}50%{box-shadow:0 0 0 3px #ffe9a8,0 0 22px #ffb800,0 2px 0 #8a5a1a}}
 .ucard{position:relative;display:flex;align-items:center;gap:4px;min-width:0;height:clamp(38px,4.6vh,50px);padding:2px 5px;
   border-radius:6px;border:1.5px solid #b98a3a;background:linear-gradient(#fffaf0,#f3e4c4);color:#3a2208;
   box-shadow:0 2px 0 #8a5a1a,inset 0 1px 0 #fff;cursor:pointer;transition:transform .1s,box-shadow .1s,filter .1s;text-align:left}
@@ -1273,6 +1288,68 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 }
 
 
+/* 兵种图鉴：两列大卡 + 详细说明 + 底部全员展示 */
+.setup-layout{grid-template-columns:1fr 1.06fr;gap:16px}
+.troop-panel{flex:2.58}
+.flow-panel{flex:.42}
+.troop-panel-in{padding:12px 14px 9px;overflow:hidden}
+.troop-panel .panel-title{padding-bottom:6px;margin-bottom:7px}
+.troop-panel .panel-title b{font-size:19px}
+.troop-panel .panel-title span{font-size:10px}
+.troop-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:center;flex:1 1 auto;min-height:0;overflow:hidden}
+.troop-row{grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:102px;padding:9px 10px;border-radius:11px;
+  background:linear-gradient(160deg,#fffdf7,#f6ead2);border:1.5px solid #d9a93b;
+  box-shadow:0 2px 0 #b98a3a33,inset 0 1px 0 #fff,inset 0 0 18px #d9a93b12}
+.troop-ico{width:64px;height:78px;border-radius:12px;border:1.5px solid #b98a3a;box-shadow:inset 0 0 0 2px #fff9,0 2px 4px #7a3b1222}
+.troop-ico svg{width:56px;height:70px}
+.troop-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+.troop-head{display:flex;align-items:center;gap:5px;min-width:0}
+.troop-row .troop-head b{font-size:19px;line-height:1.1;color:#3b1d6e;letter-spacing:.02em}
+.troop-row .troop-cost{display:inline-flex;align-items:center;align-self:center;margin:0;flex:none;font-style:normal;font-size:12px;font-weight:900;color:#7a3b12;
+  background:linear-gradient(#fff8e8,#f3cf7a55);border:1px solid #d9a93b;border-radius:999px;padding:4px 8px;white-space:nowrap}
+.troop-row .troop-stats{display:block;margin-top:3px;font-size:11.2px;line-height:1.35;color:#6b4a2a;font-weight:800;white-space:normal;overflow:hidden}
+.troop-row .troop-stats i{font-style:normal;color:#166534;font-weight:900}
+.troop-row .troop-desc{display:block;margin-top:3px;font-size:9.4px;line-height:1.5;color:#7a5a35;font-weight:700}
+.troop-showcase{display:flex;align-items:flex-end;justify-content:space-around;gap:5px;flex:none;height:clamp(108px,13.4vh,136px);
+  margin-top:7px;padding:7px 7px 5px;border-radius:12px;border:2px solid #7aa84f;
+  background:linear-gradient(180deg,#e8f8cf,#c9e9a4 62%,#b6da8d);box-shadow:inset 0 2px 0 #f7ffe9,inset 0 -8px 18px #6b9b3d33,0 2px 0 #4d7a2c33}
+.ts-unit{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;flex:1}
+.ts-unit svg{width:clamp(44px,4.2vw,58px);height:clamp(54px,5.2vw,72px);filter:drop-shadow(0 4px 3px #0004)}
+.ts-unit span{font-size:10.5px;font-weight:900;color:#2f4f1f;line-height:1.1}
+.ts-unit em{font-style:normal;font-size:8px;font-weight:800;color:#4a5a2a;background:#fff9e8cc;border-radius:99px;padding:1px 6px;line-height:1.2}
+.flow-panel-in{padding:10px 12px;overflow:hidden}
+.flow-panel .panel-title{padding-bottom:5px;margin-bottom:5px}
+.flow-panel .panel-title b{font-size:15px}
+.flow-panel p{font-size:9.2px;line-height:1.4}
+.flow-panel p.flow-warn{margin-top:3px;padding:3px 5px;font-size:8.8px}
+.flow-panel p.flow-note{display:none}
+@media(max-width:1200px){
+  .setup-layout{gap:12px}
+  .troop-row{min-height:84px}
+  .troop-panel-in{padding:10px 11px 8px}
+  .troop-row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px;padding:6px 6px}
+  .troop-ico{width:52px;height:64px}.troop-ico svg{width:46px;height:57px}
+  .troop-row .troop-head b{font-size:14px}
+  .troop-row .troop-stats{font-size:9.6px}
+  .troop-showcase{height:clamp(100px,12.6vh,122px)}
+}
+@media(max-height:850px){
+  .flow-panel{display:none}
+  .troop-panel{flex:1}
+  .troop-row{min-height:96px}
+}
+@media(max-height:800px){
+  .troop-panel{flex:2.45}.flow-panel{flex:.4}
+  .troop-row{min-height:96px}
+  .troop-panel-in{padding:9px 11px 7px}
+  .troop-row{padding:5px 6px}
+  .troop-ico{width:50px;height:60px}.troop-ico svg{width:44px;height:53px}
+  
+  .troop-showcase{height:96px;margin-top:5px;padding:5px 6px 3px}
+  .ts-unit svg{width:42px;height:52px}
+  .flow-panel p.flow-note{display:none}
+}
+
 /* 首页草坪：六个兵种全员登场 */
 .home-troop{position:absolute;left:var(--x,50%);bottom:var(--y,7vh);width:clamp(56px,5.2vw,88px);height:clamp(56px,5.2vw,88px);z-index:3;pointer-events:none;opacity:.98;
   filter:drop-shadow(0 6px 4px #0008);transform-origin:50% 92%;--dir:1;animation:homeTroopIdle 2.7s ease-in-out infinite;animation-delay:var(--d,0s)}
@@ -1421,6 +1498,109 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 .chip{padding:clamp(4px,.55vh,6px) clamp(6px,.55vw,8px);font-size:clamp(10.5px,.72vw,11.5px);gap:4px}
 .chip i{width:9px;height:9px;flex:0 0 9px}
 @media(max-width:1100px){.chip i{display:none}}
+
+/* ================= v8：红蓝阵营 / 全身状态特效 / 行走腿部动画 / 倒地死亡 ================= */
+.unit.side-a{--glow:#ef4444}
+.unit.side-b{--glow:#3b82f6}
+.unit.side-a .unit-tier{background:linear-gradient(#fecaca,#dc2626);color:#fff;border-color:#7f1d1d;box-shadow:0 1px 0 #450a0a,0 0 8px #ef444488}
+.unit.side-b .unit-tier{background:linear-gradient(#bfdbfe,#2563eb);color:#fff;border-color:#1e3a8a;box-shadow:0 1px 0 #172554,0 0 8px #3b82f688}
+.unit.side-a .unit-hp{border-color:#fca5a5}
+.unit.side-b .unit-hp{border-color:#93c5fd}
+.unit.side-a svg{--team:#b91c1c;--team2:#ef4444;filter:drop-shadow(0 0 4px #ef444488)}
+.unit.side-b svg{--team:#1d4ed8;--team2:#3b82f6;filter:drop-shadow(0 0 4px #3b82f699)}
+.unit .team-mark{position:absolute;left:64%;top:2%;width:10px;height:13px;z-index:12;pointer-events:none;
+  transform:translateX(-50%) rotate(8deg);transform-origin:50% 100%;
+  clip-path:polygon(50% 100%,2% 72%,10% 22%,42% 0,58% 28%,98% 10%,84% 66%);
+  filter:drop-shadow(0 0 4px currentColor)}
+.unit.side-a .team-mark{color:#ef4444;background:linear-gradient(180deg,#fee2e2,#ef4444 45%,#991b1b)}
+.unit.side-b .team-mark{color:#3b82f6;background:linear-gradient(180deg,#dbeafe,#3b82f6 45%,#1e40af);left:36%;transform:translateX(-50%) rotate(-8deg) scaleX(-1)}
+.unit .unit-tier{z-index:11}
+.unit .unit-hp{z-index:10}
+
+/* 全身状态层：冰蓝减速 / 火焰灼烧 */
+.unit .fx-chill,.unit .fx-burn{position:absolute;left:-7%;right:-7%;top:-3%;bottom:-1%;z-index:3;pointer-events:none;opacity:0;border-radius:46% 46% 42% 42%;transition:opacity .14s}
+.unit.chilled .fx-chill{opacity:1;left:14%;right:14%;top:9%;bottom:2%;border-radius:34% 34% 26% 26%;
+  background:radial-gradient(ellipse 80% 72% at 50% 46%,#bae6fd1f 0,transparent 72%);
+  box-shadow:none;border:0;
+  animation:chillPulse 1.05s ease-in-out infinite}
+.unit.chilled svg{filter:sepia(1) hue-rotate(180deg) saturate(2.2) brightness(1.12) drop-shadow(0 0 5px #38bdf8dd)}
+.unit.chilled .fx-chill::before{content:"";position:absolute;inset:0;border-radius:inherit;mix-blend-mode:screen;
+  background:
+    linear-gradient(115deg,transparent 28%,#f0f9ff99 29%,transparent 31%),
+    linear-gradient(75deg,transparent 54%,#e0f2feaa 55%,transparent 57%),
+    linear-gradient(145deg,transparent 66%,#bae6fcaa 67%,transparent 69%);
+  animation:chillShimmer 1.3s linear infinite}
+.unit.chilled .fx-chill::after{content:"";position:absolute;left:12%;right:12%;bottom:5%;height:16%;border-radius:50%;
+  background:radial-gradient(ellipse,#e0f2feaa,transparent 70%);filter:blur(2px)}
+@keyframes chillPulse{0%,100%{transform:scale(.985);filter:brightness(1)}50%{transform:scale(1.015);filter:brightness(1.16)}}
+@keyframes chillShimmer{0%{transform:translateY(2px);opacity:.55}50%{opacity:.95}100%{transform:translateY(-3px);opacity:.55}}
+
+.unit.burning .fx-burn{opacity:1;mix-blend-mode:screen;background-repeat:no-repeat;
+  background:
+    radial-gradient(ellipse 13% 24% at 20% 84%,#fff7d6 0 8%,#fde047 24%,#f97316 56%,transparent 74%),
+    radial-gradient(ellipse 12% 22% at 48% 94%,#fffbe6 0 8%,#fde047 26%,#f97316 58%,transparent 76%),
+    radial-gradient(ellipse 13% 23% at 80% 80%,#fff7d6 0 8%,#fde047 24%,#f97316 56%,transparent 74%),
+    radial-gradient(ellipse 11% 20% at 30% 60%,#fff7d6 0 7%,#fde047 24%,#fb923c 56%,transparent 75%),
+    radial-gradient(ellipse 11% 20% at 68% 52%,#fff7d6 0 7%,#fde047 24%,#fb923c 56%,transparent 75%),
+    radial-gradient(ellipse 10% 18% at 42% 34%,#fff7d6 0 6%,#fde047 25%,#fb923c 58%,transparent 77%);
+  filter:drop-shadow(0 0 6px #f97316aa);animation:burnBody .38s ease-in-out infinite alternate}
+.unit.burning .fx-burn::after{content:"";position:absolute;inset:8% 4% 2%;border-radius:inherit;
+  background:radial-gradient(ellipse at 50% 78%,#f9731644,transparent 66%)}
+@keyframes burnBody{
+  0%{transform:translateY(1px) scale(.985);opacity:.88}
+  100%{transform:translateY(-2px) scale(1.018);opacity:1}
+}
+
+/* 狂战士吸血：绿色光柱 + 上升粒子 */
+.lifesteal-fx{position:absolute;z-index:12;width:58px;height:100px;transform:translate(-50%,-92%);pointer-events:none}
+.lifesteal-fx .ls-beam{position:absolute;left:50%;bottom:6px;width:18px;height:76px;transform:translateX(-50%);border-radius:9px;
+  background:linear-gradient(0deg,#22c55e00,#22c55e55 18%,#86efaccc 52%,#dcfce700);
+  filter:blur(6px);mix-blend-mode:screen;animation:lsBeam .9s ease-out forwards}
+.lifesteal-fx .ls-aura{position:absolute;left:50%;bottom:-4px;width:44px;height:22px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,#4ade80cc 0,#22c55e66 45%,transparent 72%);filter:blur(3px);mix-blend-mode:screen;animation:lsAura .9s ease-out forwards}
+.lifesteal-fx .ls-ring{position:absolute;left:50%;bottom:2px;width:26px;height:12px;transform:translateX(-50%);border:2px solid #4ade80;border-radius:50%;
+  box-shadow:0 0 10px #22c55e;animation:lsRing .9s ease-out forwards}
+.lifesteal-fx i{position:absolute;bottom:8px;width:6px;height:6px;border-radius:50%;background:#dcfce7;
+  box-shadow:0 0 8px #22c55e,0 0 18px #4ade80;mix-blend-mode:screen;animation:lifeRise .9s ease-out forwards}
+@keyframes lsBeam{0%{opacity:0}20%{opacity:1}65%{opacity:.9}100%{opacity:0}}
+@keyframes lsAura{0%{opacity:.2;transform:translateX(-50%) scale(.5)}30%{opacity:.95}100%{opacity:0;transform:translateX(-50%) scale(1.35)}}
+@keyframes lsRing{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:.9}100%{opacity:0;transform:translateX(-50%) scale(1.8)}}
+@keyframes lifeRise{0%{opacity:0;transform:translateY(var(--start,0px)) scale(.3)}18%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--start,0px) - 58px)) translateX(var(--drift,0px)) scale(1.25)}}
+
+/* 行走：腿/靴子交替摆动，不再整体平移 */
+.unit .leg{transform-box:view-box;will-change:transform}
+.unit .leg-back{transform-origin:45px 70px}
+.unit .leg-front{transform-origin:62px 70px}
+.unit.kind-mage .leg-back,.unit.kind-frost .leg-back,.unit.kind-pyro .leg-back{transform-origin:44px 88px}
+.unit.kind-mage .leg-front,.unit.kind-frost .leg-front,.unit.kind-pyro .leg-front{transform-origin:62px 88px}
+.unit.walking .leg-back{animation:legSwingBack .36s ease-in-out infinite alternate}
+.unit.walking .leg-front{animation:legSwingFront .36s ease-in-out infinite alternate}
+@keyframes legSwingBack{from{transform:rotate(-11deg)}to{transform:rotate(12deg)}}
+@keyframes legSwingFront{from{transform:rotate(12deg)}to{transform:rotate(-11deg)}}
+
+/* 死亡：以脚为轴向一侧倒地，停顿一下，再慢慢淡出 */
+.unit.dead .unit-inner{transform-origin:50% 97%;animation:unitFallA 1.7s cubic-bezier(.2,.72,.28,1) forwards}
+.unit.side-b.dead .unit-inner{animation-name:unitFallB}
+.unit.dead .unit-hp,.unit.dead .unit-tier{display:none}
+@keyframes unitFallA{
+  0%{opacity:1;transform:translateX(0) rotate(0) scale(1)}
+  12%{opacity:1;transform:translateX(-2px) rotate(-4deg) scale(.99)}
+  42%{opacity:1;transform:translateX(-10px) rotate(-74deg) scale(.97)}
+  54%{opacity:1;transform:translateX(-14px) rotate(-88deg) scale(.95)}
+  62%{opacity:1;transform:translateX(-16px) rotate(-90deg) scale(.94)}
+  100%{opacity:0;transform:translateX(-20px) rotate(-90deg) scale(.92)}
+}
+@keyframes unitFallB{
+  0%{opacity:1;transform:translateX(0) rotate(0) scale(1)}
+  12%{opacity:1;transform:translateX(2px) rotate(4deg) scale(.99)}
+  42%{opacity:1;transform:translateX(10px) rotate(74deg) scale(.97)}
+  54%{opacity:1;transform:translateX(14px) rotate(88deg) scale(.95)}
+  62%{opacity:1;transform:translateX(16px) rotate(90deg) scale(.94)}
+  100%{opacity:0;transform:translateX(20px) rotate(90deg) scale(.92)}
+}
+
+.troop-list{grid-template-rows:repeat(3,minmax(0,1fr));align-content:stretch}
+.troop-row{min-height:0}
 </style>
 </head>
 <body>
@@ -1602,11 +1782,15 @@ body.page-leaving #app{opacity:0;pointer-events:none}
       <path d="M39 38 Q18 42 16 70 Q18 82 27 87 L36 78 Q28 70 32 55 Z" fill="var(--team,#7c3aed)" stroke="#1b0d2f" stroke-width="2.4" stroke-linejoin="round"/>
       <path d="M24 72 Q18 78 22 84" fill="none" stroke="var(--team2,#f3cf7a)" stroke-width="2" opacity=".8"/>
       <!-- legs -->
-      <path d="M40 67 Q35 77 30 89 L41 92 Q45 82 48 71 Z" fill="#4a2f18" stroke="#1b0d2f" stroke-width="2.3"/>
-      <path d="M31 87 L41 88 L42 94 L28 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
-      <path d="M58 66 Q64 77 68 88 L78 86 Q72 75 68 65 Z" fill="#6b4513" stroke="#1b0d2f" stroke-width="2.3"/>
-      <path d="M67 85 L78 84 L80 92 L64 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
-      <path d="M65 78 Q71 77 72 83" fill="none" stroke="#f3cf7a" stroke-width="2.2" opacity=".8"/>
+      <g class="leg leg-back">
+        <path d="M40 67 Q35 77 30 89 L41 92 Q45 82 48 71 Z" fill="#4a2f18" stroke="#1b0d2f" stroke-width="2.3"/>
+        <path d="M31 87 L41 88 L42 94 L28 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
+      </g>
+      <g class="leg leg-front">
+        <path d="M58 66 Q64 77 68 88 L78 86 Q72 75 68 65 Z" fill="#6b4513" stroke="#1b0d2f" stroke-width="2.3"/>
+        <path d="M67 85 L78 84 L80 92 L64 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
+        <path d="M65 78 Q71 77 72 83" fill="none" stroke="#f3cf7a" stroke-width="2.2" opacity=".8"/>
+      </g>
       <!-- torso -->
       <path d="M38 44 Q49 37 62 42 L68 50 L66 69 Q51 77 37 69 L35 55 Z" fill="var(--team,#7c3aed)" stroke="#1b0d2f" stroke-width="2.8" stroke-linejoin="round"/>
       <path d="M40 48 Q51 42 61 47 L60 55 Q50 60 41 55 Z" fill="var(--team2,#f3cf7a)" stroke="#5f4a2e" stroke-width="1.3"/>
@@ -1659,11 +1843,15 @@ body.page-leaving #app{opacity:0;pointer-events:none}
       <path d="M39 38 Q18 42 16 70 Q18 82 27 87 L36 78 Q28 70 32 55 Z" fill="var(--team,#7c3aed)" stroke="#1b0d2f" stroke-width="2.4" stroke-linejoin="round"/>
       <path d="M24 72 Q18 78 22 84" fill="none" stroke="var(--team2,#f3cf7a)" stroke-width="2" opacity=".8"/>
       <!-- legs -->
-      <path d="M40 67 Q35 77 30 89 L41 92 Q45 82 48 71 Z" fill="#4a2f18" stroke="#1b0d2f" stroke-width="2.3"/>
-      <path d="M31 87 L41 88 L42 94 L28 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
-      <path d="M58 66 Q64 77 68 88 L78 86 Q72 75 68 65 Z" fill="#6b4513" stroke="#1b0d2f" stroke-width="2.3"/>
-      <path d="M67 85 L78 84 L80 92 L64 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
-      <path d="M65 78 Q71 77 72 83" fill="none" stroke="#f3cf7a" stroke-width="2.2" opacity=".8"/>
+      <g class="leg leg-back">
+        <path d="M40 67 Q35 77 30 89 L41 92 Q45 82 48 71 Z" fill="#4a2f18" stroke="#1b0d2f" stroke-width="2.3"/>
+        <path d="M31 87 L41 88 L42 94 L28 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
+      </g>
+      <g class="leg leg-front">
+        <path d="M58 66 Q64 77 68 88 L78 86 Q72 75 68 65 Z" fill="#6b4513" stroke="#1b0d2f" stroke-width="2.3"/>
+        <path d="M67 85 L78 84 L80 92 L64 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
+        <path d="M65 78 Q71 77 72 83" fill="none" stroke="#f3cf7a" stroke-width="2.2" opacity=".8"/>
+      </g>
       <!-- torso -->
       <path d="M38 44 Q49 37 62 42 L68 50 L66 69 Q51 77 37 69 L35 55 Z" fill="var(--team,#7c3aed)" stroke="#1b0d2f" stroke-width="2.8" stroke-linejoin="round"/>
       <path d="M40 48 Q51 42 61 47 L60 55 Q50 60 41 55 Z" fill="var(--team2,#f3cf7a)" stroke="#5f4a2e" stroke-width="1.3"/>
@@ -1703,10 +1891,14 @@ body.page-leaving #app{opacity:0;pointer-events:none}
       <ellipse cx="48" cy="94" rx="27" ry="5" fill="#102018" opacity=".3"/>
       <path d="M42 40 Q24 48 26 75 L38 78 Q34 61 45 50 Z" fill="var(--team2,#4c1d95)" stroke="#1b0d2f" stroke-width="2.2" opacity=".95"/>
       <!-- legs -->
-      <path d="M41 68 Q37 78 34 89 L44 92 Q47 81 49 71 Z" fill="#4a2f18" stroke="#1b0d2f" stroke-width="2.2"/>
-      <path d="M35 87 L45 88 L46 94 L32 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
-      <path d="M58 67 Q62 78 66 88 L76 86 Q71 75 68 65 Z" fill="#6b4513" stroke="#1b0d2f" stroke-width="2.2"/>
-      <path d="M65 85 L76 84 L78 92 L62 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
+      <g class="leg leg-back">
+        <path d="M41 68 Q37 78 34 89 L44 92 Q47 81 49 71 Z" fill="#4a2f18" stroke="#1b0d2f" stroke-width="2.2"/>
+        <path d="M35 87 L45 88 L46 94 L32 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
+      </g>
+      <g class="leg leg-front">
+        <path d="M58 67 Q62 78 66 88 L76 86 Q71 75 68 65 Z" fill="#6b4513" stroke="#1b0d2f" stroke-width="2.2"/>
+        <path d="M65 85 L76 84 L78 92 L62 94 Z" fill="#241208" stroke="#1b0d2f" stroke-width="1.8"/>
+      </g>
       <!-- torso / leather armor -->
       <path d="M40 45 Q51 39 62 45 L66 51 L65 69 Q51 76 38 69 L36 55 Z" fill="var(--team,#7c3aed)" stroke="#1b0d2f" stroke-width="2.7"/>
       <path d="M41 49 Q52 44 61 49 L60 56 Q51 60 42 56 Z" fill="#8a5a1a" opacity=".75"/>
@@ -1753,8 +1945,12 @@ body.page-leaving #app{opacity:0;pointer-events:none}
       <path d="M44 69 H56 V75 H44 Z" fill="#5f4a2e" stroke="#241208" stroke-width="1.2"/>
       <circle cx="50" cy="72" r="2.3" fill="#f3cf7a"/>
       <!-- 靴子 -->
-      <path d="M38 88 Q35 94 30 96 L44 96 L47 90 Z" fill="#3a2412" stroke="#1b0d2f" stroke-width="1.8"/>
-      <path d="M55 90 Q58 95 68 96 L70 92 L60 88 Z" fill="#3a2412" stroke="#1b0d2f" stroke-width="1.8"/>
+      <g class="leg leg-back">
+        <path d="M38 88 Q35 94 30 96 L44 96 L47 90 Z" fill="#3a2412" stroke="#1b0d2f" stroke-width="1.8"/>
+      </g>
+      <g class="leg leg-front">
+        <path d="M55 90 Q58 95 68 96 L70 92 L60 88 Z" fill="#3a2412" stroke="#1b0d2f" stroke-width="1.8"/>
+      </g>
       <!-- 头 / 兜帽 -->
       <circle cx="53" cy="29" r="14" fill="#f0c9a0" stroke="#1b0d2f" stroke-width="2.2"/>
       <path d="M36 31 Q36 8 54 7 Q72 8 73 31 L66 34 Q65 17 54 17 Q43 17 41 34 Z" fill="var(--team2,#4c1d95)" stroke="#1b0d2f" stroke-width="2.5" stroke-linejoin="round"/>
@@ -1790,8 +1986,12 @@ body.page-leaving #app{opacity:0;pointer-events:none}
       <path d="M40 47 Q50 41 60 47 L59 54 Q50 60 41 54 Z" fill="#e0f2fe" opacity=".9" stroke="#5f4a2e" stroke-width="1.2"/>
       <path d="M37 65 H65 V71 H37 Z" fill="#155e75" stroke="#0c4a6e" stroke-width="1.2"/>
       <circle cx="51" cy="68" r="2.2" fill="#bae6fd"/>
-      <path d="M38 88 Q35 94 30 96 L44 96 L47 90 Z" fill="#0c4a6e" stroke="#1b0d2f" stroke-width="1.8"/>
-      <path d="M55 90 Q58 95 68 96 L70 92 L60 88 Z" fill="#0c4a6e" stroke="#1b0d2f" stroke-width="1.8"/>
+      <g class="leg leg-back">
+        <path d="M38 88 Q35 94 30 96 L44 96 L47 90 Z" fill="#0c4a6e" stroke="#1b0d2f" stroke-width="1.8"/>
+      </g>
+      <g class="leg leg-front">
+        <path d="M55 90 Q58 95 68 96 L70 92 L60 88 Z" fill="#0c4a6e" stroke="#1b0d2f" stroke-width="1.8"/>
+      </g>
       <!-- 头与尖兜帽 -->
       <circle cx="53" cy="29" r="13" fill="#f0c9a0" stroke="#1b0d2f" stroke-width="2.2"/>
       <path d="M37 31 Q34 8 53 4 Q70 7 72 31 L66 34 Q64 17 53 17 Q42 17 40 34 Z" fill="var(--team2,#155e75)" stroke="#1b0d2f" stroke-width="2.5" stroke-linejoin="round"/>
@@ -1822,8 +2022,12 @@ body.page-leaving #app{opacity:0;pointer-events:none}
       <path d="M40 47 Q50 41 60 47 L59 54 Q50 60 41 54 Z" fill="#fed7aa" opacity=".9" stroke="#5f4a2e" stroke-width="1.2"/>
       <path d="M37 65 H65 V71 H37 Z" fill="#7c2d12" stroke="#431407" stroke-width="1.2"/>
       <circle cx="51" cy="68" r="2.2" fill="#fde68a"/>
-      <path d="M38 88 Q35 94 30 96 L44 96 L47 90 Z" fill="#431407" stroke="#1b0d2f" stroke-width="1.8"/>
-      <path d="M55 90 Q58 95 68 96 L70 92 L60 88 Z" fill="#431407" stroke="#1b0d2f" stroke-width="1.8"/>
+      <g class="leg leg-back">
+        <path d="M38 88 Q35 94 30 96 L44 96 L47 90 Z" fill="#431407" stroke="#1b0d2f" stroke-width="1.8"/>
+      </g>
+      <g class="leg leg-front">
+        <path d="M55 90 Q58 95 68 96 L70 92 L60 88 Z" fill="#431407" stroke="#1b0d2f" stroke-width="1.8"/>
+      </g>
       <!-- 火焰头发 -->
       <path d="M39 31 Q34 18 42 9 Q43 20 49 14 Q47 2 58 5 Q64 9 60 18 Q69 12 69 24 L73 35 Q65 24 55 25 Q45 24 40 35 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2"/>
       <path d="M47 22 Q50 12 54 18 Q57 9 60 18 Q64 14 64 24 Q59 20 55 22 Q51 20 47 26 Z" fill="#fde68a" opacity=".95"/>
@@ -2102,6 +2306,7 @@ body.page-leaving #app{opacity:0;pointer-events:none}
           <div class="setting-row">
             <div class="setting-label">题型 <em>可多选 · 四选一</em></div>
             <div class="chips" id="typeChips"></div>
+            <div class="type-hint" id="typeHint">未连接 AI：只出英译中 / 中译英；其余题型需先在右下角开启 AI 出题</div>
           </div>
           <div class="setting-row" id="nameRow">
             <div class="setting-label">当前玩家 <em>排行榜显示此昵称</em></div>
@@ -2121,7 +2326,7 @@ body.page-leaving #app{opacity:0;pointer-events:none}
           </div>
           <div class="setting-row setup-rule-row">
             <div class="setting-label">计分规则 <em>答对赚金币</em></div>
-            <div class="rule-copy">连击越高赚得越快；答错只断连击，不扣城堡血。</div>
+            <div class="rule-copy">连击越高赚得越快；答错扣 10/15/20/25/30 金转给对方，连错递增，金币可为负。</div>
           </div>
         </div>
         </div>
@@ -2134,35 +2339,35 @@ body.page-leaving #app{opacity:0;pointer-events:none}
             <div class="troop-list">
               <div class="troop-row">
                 <span class="troop-ico a" style="--team:#2563eb;--team2:#dbeafe;background:linear-gradient(145deg,#eff6ff,#bfdbfe)"><svg viewBox="0 0 100 100"><use href="#unitInfantry"/></svg></span>
-                <div><b>剑士</b><span>近战 · 150 HP · 9 攻击</span></div><em>40 金</em>
+                <div class="troop-body"><div class="troop-head"><b>剑士</b></div><span class="troop-stats">HP 150 · 攻击 9 · <i>抗线</i></span></div><em class="troop-cost">40 金</em>
               </div>
               <div class="troop-row">
                 <span class="troop-ico b" style="--team:#475569;--team2:#fbbf24;background:linear-gradient(145deg,#f8fafc,#fde68a)"><svg viewBox="0 0 100 100"><use href="#unitGuardian"/></svg></span>
-                <div><b>盾卫</b><span>近战 · 320 HP · 护盾光环</span></div><em>75 金</em>
+                <div class="troop-body"><div class="troop-head"><b>盾卫</b></div><span class="troop-stats">HP 320 · 攻击 6 · <i>减伤15%</i></span></div><em class="troop-cost">75 金</em>
               </div>
               <div class="troop-row">
                 <span class="troop-ico c" style="--team:#b91c1c;--team2:#f59e0b;background:linear-gradient(145deg,#fef2f2,#fecaca)"><svg viewBox="0 0 100 100"><use href="#unitBerserker"/></svg></span>
-                <div><b>狂战士</b><span>近战 · 190 HP · 吸血狂暴</span></div><em>110 金</em>
+                <div class="troop-body"><div class="troop-head"><b>狂战士</b></div><span class="troop-stats">HP 180 · 攻击 24 · <i>吸血60%</i></span></div><em class="troop-cost">120 金</em>
               </div>
               <div class="troop-row">
                 <span class="troop-ico a" style="--team:#15803d;--team2:#bbf7d0;background:linear-gradient(145deg,#f0fdf4,#bbf7d0)"><svg viewBox="0 0 100 100"><use href="#unitArcher"/></svg></span>
-                <div><b>弓手</b><span>远程 · 55 HP · 24 攻击</span></div><em>55 金</em>
+                <div class="troop-body"><div class="troop-head"><b>弓手</b></div><span class="troop-stats">HP 55 · 攻击 24 · <i>输出</i></span></div><em class="troop-cost">60 金</em>
               </div>
               <div class="troop-row">
                 <span class="troop-ico b" style="--team:#0891b2;--team2:#155e75;background:linear-gradient(145deg,#ecfeff,#a5f3fc)"><svg viewBox="0 0 100 100"><use href="#unitFrost"/></svg></span>
-                <div><b>冰法师</b><span>远程 · 60 HP · 命中减速</span></div><em>120 金</em>
+                <div class="troop-body"><div class="troop-head"><b>冰法师</b></div><span class="troop-stats">HP 80 · 攻击 30 · <i>减速30%</i></span></div><em class="troop-cost">120 金</em>
               </div>
               <div class="troop-row">
                 <span class="troop-ico c" style="--team:#c2410c;--team2:#7c2d12;background:linear-gradient(145deg,#fff7ed,#fed7aa)"><svg viewBox="0 0 100 100"><use href="#unitPyro"/></svg></span>
-                <div><b>火法师</b><span>远程 · 75 HP · 灼烧溅射</span></div><em>150 金</em>
+                <div class="troop-body"><div class="troop-head"><b>火法师</b></div><span class="troop-stats">HP 80 · 攻击 40 · <i>灼烧溅射</i></span></div><em class="troop-cost">150 金</em>
               </div>
             </div>
             <div class="troop-showcase" aria-hidden="true">
               <div class="ts-unit"><svg viewBox="0 0 100 100" style="--team:#2563eb;--team2:#dbeafe"><use href="#unitInfantry"/></svg><span>剑士</span><em>抗线</em></div>
-              <div class="ts-unit"><svg viewBox="0 0 100 100" style="--team:#475569;--team2:#fbbf24"><use href="#unitGuardian"/></svg><span>盾卫</span><em>护盾</em></div>
-              <div class="ts-unit"><svg viewBox="0 0 100 100" style="--team:#b91c1c;--team2:#f59e0b"><use href="#unitBerserker"/></svg><span>狂战士</span><em>吸血</em></div>
+              <div class="ts-unit"><svg viewBox="0 0 100 100" style="--team:#475569;--team2:#fbbf24"><use href="#unitGuardian"/></svg><span>盾卫</span><em>前排护盾</em></div>
+              <div class="ts-unit"><svg viewBox="0 0 100 100" style="--team:#b91c1c;--team2:#f59e0b"><use href="#unitBerserker"/></svg><span>狂战士</span><em>吸血 60%</em></div>
               <div class="ts-unit"><svg viewBox="0 0 100 100" style="--team:#15803d;--team2:#bbf7d0"><use href="#unitArcher"/></svg><span>弓手</span><em>输出</em></div>
-              <div class="ts-unit"><svg viewBox="0 0 100 100" style="--team:#0891b2;--team2:#155e75"><use href="#unitFrost"/></svg><span>冰法师</span><em>减速</em></div>
+              <div class="ts-unit"><svg viewBox="0 0 100 100" style="--team:#0891b2;--team2:#155e75"><use href="#unitFrost"/></svg><span>冰法师</span><em>减速 30%</em></div>
               <div class="ts-unit"><svg viewBox="0 0 100 100" style="--team:#c2410c;--team2:#7c2d12"><use href="#unitPyro"/></svg><span>火法师</span><em>灼烧</em></div>
             </div>
           </div>
@@ -2174,9 +2379,6 @@ body.page-leaving #app{opacity:0;pointer-events:none}
             <div class="flow-steps">
               <span>答对</span><i>›</i><span>赚金币</span><i>›</i><span>点兵营</span><i>›</i><span>交战攻城</span>
             </div>
-            <p>双方小兵会在战场中央先互相攻击，各自有独立血量。只有清空对方小兵，才会继续推进到城门，攻击城堡。</p>
-            <p class="flow-warn">答错不扣城堡血，也不扣金币，但会中断连击、少赚金币。</p>
-            <p class="flow-note">时间到：按剩余城堡血量判定，同血量比得分；城堡先破则立即结算。</p>
           </div>
         </div>
       </aside>
@@ -2392,6 +2594,16 @@ const TYPE_DEF = {
   letter: { label: "字母补全", short: "字母补全" }
 };
 const PLAY_TYPES = ["en2cn", "cn2en", "deriv", "plural", "past", "pp", "cloze"];
+// 词形、语法类题目只能由 AI 出；本地只出英译中 / 中译英，避免本地规则生成错题。
+const AI_ONLY_TYPES = new Set(["deriv", "plural", "past", "pp", "cloze"]);
+function aiQuestionReady() {
+  try {
+    if (typeof VocabAIQ === "undefined") return false;
+    const s = VocabAIQ.status();
+    const c = s && s.config || {};
+    return !!(s && s.enabled && c.endpoint && c.apiKey && !/^mock:\/\//i.test(c.endpoint));
+  } catch (e) { return false; }
+}
 const DIFF = {
   easy: { label: "简单", acc: 0.55, delay: 4300, desc: "AI 思考慢，正确率约 55%" },
   normal: { label: "中等", acc: 0.72, delay: 3100, desc: "AI 节奏适中，正确率约 72%" },
@@ -2431,7 +2643,8 @@ const battle = {
   active: false, over: false, phase: "idle", focusSide: 0,
   hp: [500, 500], maxHp: 500,
   gold: [0, 0], earned: [0, 0], deployCd: [0, 0],
-  score: [0, 0], correct: [0, 0], wrong: [0, 0],
+  score: [0, 0], correct: [0, 0], wrong: [0, 0], wrongStreak: [0, 0],
+  rescueUsed: [false, false], rescueCharges: [0, 0],
   streak: [0, 0], maxStreak: [0, 0],
   q: [null, null], locked: [true, true], qNo: [0, 0],
   typed: ["", ""],
@@ -2996,6 +3209,8 @@ function verbEligible(w, type) {
   return !!(w && w.verb_ok === true && hasInflTypes(w, inflTypesFor(type)));
 }
 function typeAvailable(t, pool) {
+  // 词性转换 / 复数 / 过去式 / 过去分词 / 语法填空只认 AI 题；没连 AI 时不开放。
+  if (AI_ONLY_TYPES.has(t) && !aiQuestionReady()) return false;
   if (t === "deriv") return pool.some(w => hasDerivFamily(w));
   if (t === "cloze") return pool.some(w => w.cl && w.cl.length);
   if (t === "plural") return pool.some(pluralEligible);
@@ -3015,23 +3230,37 @@ function updateSetupSummary() {
 }
 function renderTypeChips() {
   const pool = poolByRange();
+  const aiOn = aiQuestionReady();
+  // 没连 AI 时强制收回词形/语法题，至少保留一种互译题。
+  if (!aiOn) {
+    AI_ONLY_TYPES.forEach(t => state.types.delete(t));
+    if (![...state.types].some(t => !AI_ONLY_TYPES.has(t))) state.types.add("en2cn");
+  }
   const box = $("typeChips");
   box.innerHTML = PLAY_TYPES.map(id => {
     const d = TYPE_DEF[id], ok = typeAvailable(id, pool);
     const on = state.types.has(id) && ok;
-    return `<button class="chip ${on ? "on" : ""} ${ok ? "" : "disabled"}" data-type="${id}" title="${d.label}"><i></i>${d.short}</button>`;
+    const needAI = AI_ONLY_TYPES.has(id) && !aiOn;
+    const title = needAI ? "需先开启 AI 出题" : d.label;
+    return `<button class="chip ${on ? "on" : ""} ${ok ? "" : "disabled"}" data-type="${id}" title="${title}"><i></i>${d.short}</button>`;
   }).join("");
+  const hint = $("typeHint");
+  if (hint) hint.textContent = aiOn
+    ? "已连接 AI：词性转换、复数、过去式、过去分词、语法填空由 AI 出题"
+    : "未连接 AI：只出英译中 / 中译英；其余题型需先在右下角开启 AI 出题";
   $$("#typeChips [data-type]").forEach(b => b.addEventListener("click", () => {
     const id = b.dataset.type;
+    if (AI_ONLY_TYPES.has(id) && !aiQuestionReady()) { toast("请先在右下角开启 AI 出题"); return; }
     if (!typeAvailable(id, poolByRange())) { toast("本单元没有这种题型的数据"); return; }
     if (state.types.has(id)) {
-      if (state.types.size <= 1) { toast("至少保留一种题型"); return; }
+      if ([...state.types].filter(t => typeAvailable(t, poolByRange())).length <= 1) { toast("至少保留一种题型"); return; }
       state.types.delete(id);
     } else state.types.add(id);
     renderTypeChips(); sfx.click();
   }));
   updateSetupSummary();
 }
+window.addEventListener('vocabaiqchange', () => { if (state.screen === 'setup') renderTypeChips(); });
 function renderRange() {
   if (!$("rangeSeg")) return;
   const uw = unitWords().length, bw = bookWords().length;
@@ -3393,10 +3622,17 @@ function writeQuestion(type, word) {
   };
 }
 function makeQuestion(side) {
-  // AI 题只占约 40%，且池子达到阈值才启用；不合格或没生成出来就继续走本地题库。
-  if (typeof VocabAIQ !== "undefined" && VocabAIQ.shouldUse() && Math.random() < VocabAIQ.ratio()) {
+  const other = battle.q[1 - side];
+  const exclude = other ? other.word.en : null;
+  const available = [...state.types].filter(t => typeAvailable(t, battle.pool));
+  const localTypes = available.filter(t => !AI_ONLY_TYPES.has(t));
+  const onlyAiTypes = available.length > 0 && localTypes.length === 0;
+  const aiStatus = aiQuestionReady() && typeof VocabAIQ !== "undefined" ? VocabAIQ.status() : null;
+  const useAi = !!aiStatus && (onlyAiTypes ? aiStatus.pool > 0 : (VocabAIQ.shouldUse() && Math.random() < VocabAIQ.ratio()));
+  // 词形/语法题只从 AI 题池取；没连 AI 或池里没题时，退回英译中 / 中译英。
+  if (useAi) {
     const aq = VocabAIQ.takeAny();
-    if (aq) {
+    if (aq && available.includes(aq.type)) {
       const w = battle.pool.find(x => x.en.toLowerCase() === String(aq.word || "").toLowerCase()) || { en: aq.word, cn: "" };
       return {
         type: aq.type,
@@ -3410,27 +3646,22 @@ function makeQuestion(side) {
       };
     }
   }
-  // 与《单词拳皇》一致：英译中、中译英、词性转换、名词复数、语法填空，全部四选一，默认自动混合。
-  const other = battle.q[1 - side];
-  const exclude = other ? other.word.en : null;
-  const available = [...state.types].filter(t => typeAvailable(t, battle.pool));
-  const type = available.length ? pick(available) : "en2cn";
+  // 本地只允许英译中 / 中译英，其他题型不再走本地规则生成。
+  const type = localTypes.length ? pick(localTypes) : (state.types.has("cn2en") && !state.types.has("en2cn") ? "cn2en" : "en2cn");
   const word = pickWordFor(side, type, exclude);
-  if (type === "cloze") return clozeQuestion(word, battle.pool);
-  if (type === "deriv" || type === "plural" || type === "past" || type === "pp") return inflQuestion(word, battle.pool, inflTypesFor(type), type);
   return choiceQuestion(type, word, battle.pool);
 }
 
 /* ===================== 渲染战场 ===================== */
 const UNIT_DEF = {
   // 近战：血厚、伤害低，靠身板和特效抗线
-  swordsman: { name: "剑士", short: "剑", sym: "unitInfantry", role: "melee", cost: 40, hp: 150, atk: 9, range: 4.9, speed: 5.4, cd: 1.05, castleRange: 4.8, fx: "none", fxLabel: "廉价抗线" },
-  guardian: { name: "盾卫", short: "盾", sym: "unitGuardian", role: "melee", cost: 75, hp: 320, atk: 6, range: 4.7, speed: 4.0, cd: 1.35, castleRange: 4.6, aura: 9, auraReduce: 0.15, fx: "aura", fxLabel: "护盾光环" },
-  berserker: { name: "狂战士", short: "狂", sym: "unitBerserker", role: "melee", cost: 110, hp: 190, atk: 26, range: 4.9, speed: 5.8, cd: 0.95, castleRange: 4.8, lifesteal: 0.3, enrage: 0.25, fx: "lifesteal", fxLabel: "吸血 · 残血狂暴" },
+  swordsman: { name: "剑士", short: "剑", sym: "unitInfantry", role: "melee", cost: 40, hp: 150, atk: 9, range: 4.9, speed: 5.4, cd: 1.1, castleRange: 4.8, fx: "none", fxLabel: "廉价抗线" },
+  guardian: { name: "盾卫", short: "盾", sym: "unitGuardian", role: "melee", cost: 75, hp: 320, atk: 6, range: 4.7, speed: 4.0, cd: 1.1, castleRange: 4.6, aura: 9, auraReduce: 0.15, fx: "aura", fxLabel: "15% 前排减伤光环" },
+  berserker: { name: "狂战士", short: "狂", sym: "unitBerserker", role: "melee", cost: 120, hp: 180, atk: 24, range: 4.9, speed: 5.8, cd: 0.9, castleRange: 4.8, lifestealHeal: 5, lifestealChance: 0.6, enrage: 0.25, fx: "lifesteal", fxLabel: "60% 概率吸血 · 残血狂暴" },
   // 远程：血少、伤害高，贵的有减速 / 灼烧
-  archer: { name: "弓手", short: "弓", sym: "unitArcher", role: "ranged", cost: 55, hp: 55, atk: 24, range: 13, speed: 4.4, cd: 1.15, castleRange: 10.5, projectile: "arrow", fx: "none", fxLabel: "单体高伤" },
-  frost: { name: "冰法师", short: "冰", sym: "unitFrost", role: "ranged", cost: 120, hp: 60, atk: 30, range: 15, speed: 3.3, cd: 1.85, castleRange: 11.5, projectile: "orb", slow: 0.3, slowTime: 1.6, fx: "slow", fxLabel: "命中减速" },
-  pyro: { name: "火法师", short: "火", sym: "unitPyro", role: "ranged", cost: 150, hp: 75, atk: 40, range: 17, speed: 3.0, cd: 2.1, castleRange: 14.5, projectile: "orb", splash: 5.5, burn: 6, burnTime: 3, fx: "burn", fxLabel: "灼烧 · 溅射" }
+  archer: { name: "弓手", short: "弓", sym: "unitArcher", role: "ranged", cost: 60, hp: 55, atk: 24, range: 13, speed: 4.4, cd: 1.0, castleRange: 10.5, projectile: "arrow", fx: "none", fxLabel: "单体高伤" },
+  frost: { name: "冰法师", short: "冰", sym: "unitFrost", role: "ranged", cost: 120, hp: 80, atk: 30, range: 14.5, speed: 3.3, cd: 1.0, castleRange: 11, projectile: "orb", slow: 0.30, slowTime: 0.9, fx: "slow", fxLabel: "命中减速 30%" },
+  pyro: { name: "火法师", short: "火", sym: "unitPyro", role: "ranged", cost: 150, hp: 80, atk: 40, range: 16, speed: 3.0, cd: 1.0, castleRange: 13.5, projectile: "orb", splash: 4, burn: 6, burnTime: 3, fx: "burn", fxLabel: "灼烧 · 溅射" }
 };
 const UNIT_KEYS = ["swordsman", "guardian", "berserker", "archer", "frost", "pyro"];
 const GOLD_BASE = 45, GOLD_STEP = 5, GOLD_MAX_BONUS = 30;
@@ -3472,6 +3703,7 @@ function syncBarracks() {
   [0, 1].forEach(side => {
     const box = $("barracks" + (side + 1));
     if (!box) return;
+    box.classList.toggle("rescue-ready", battle.rescueCharges[side] > 0);
     box.querySelectorAll(".ucard").forEach(btn => {
       const d = UNIT_DEF[btn.dataset.kind];
       if (d) btn.classList.toggle("poor", battle.gold[side] < d.cost);
@@ -3483,6 +3715,7 @@ function renderBarracks() {
     const box = $("barracks" + (side + 1));
     if (!box) return;
     box.classList.toggle("ai", side === 1 && state.mode === "solo");
+    box.classList.toggle("rescue-ready", battle.rescueCharges[side] > 0);
     box.innerHTML = UNIT_KEYS.map(k => {
       const d = UNIT_DEF[k];
       const poor = battle.gold[side] < d.cost;
@@ -3558,12 +3791,23 @@ function placeUnit(u) {
   u.el.style.top = u.y + "%";
   u.el.style.zIndex = String(Math.round(u.y * 10));
 }
+function unitSvgMarkup(symId, depth = 0) {
+  const sym = document.getElementById(symId);
+  if (!sym || depth > 3) return "";
+  // 直接把 symbol 内容内联到每个单位里，这样腿部的 class 才能被 CSS 动画选中。
+  // 盾卫内部还有一层 <use href="#unitInfantry">，这里递归展开。
+  return sym.innerHTML.replace(/<use\b[^>]*href="#([^"]+)"[^>]*\/?>(?:<\/use>)?/g,
+    (m, id) => id === "unitInfantry" ? unitSvgMarkup(id, depth + 1) : m);
+}
 function unitEl(u) {
   const def = UNIT_DEF[u.kind];
   const el = document.createElement("div");
   el.className = `unit walking spawn ${u.side === 0 ? "side-a" : "side-b"} kind-${u.kind}`;
   el.innerHTML = `<div class="unit-inner"><span class="unit-tier">${UNIT_DEF[u.kind].short}</span>
-    <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${def.sym}"/></svg>
+    <svg viewBox="0 0 100 100" aria-hidden="true">${unitSvgMarkup(def.sym)}</svg>
+    <span class="team-mark" aria-hidden="true"></span>
+    <span class="fx-chill" aria-hidden="true"></span><span class="fx-burn" aria-hidden="true"></span>
+    <span class="rescue-ring" aria-hidden="true"></span>
     <span class="unit-hp"><i></i></span></div>`;
   // 先把 el 挂到单位对象上，再 placeUnit；否则 placeUnit 会在 u.el 为空时直接 return，
   // 新兵就会停在左上角 (0,0) 不落到出生点。
@@ -3641,28 +3885,37 @@ function updateUnitBar(u) {
   u.el.classList.toggle("hurt", u.hp / u.maxHp <= 0.35);
   u.el.classList.toggle("enraged", u.kind === "berserker" && u.hp / u.maxHp < 0.4);
 }
+function castleGateX(side) {
+  const field = $("battlefield"), slot = $(side === 0 ? "castleA" : "castleB");
+  if (!field || !slot) return side === 0 ? 7.5 : 92.5;
+  const f = field.getBoundingClientRect(), c = slot.getBoundingClientRect();
+  const gate = c.left - f.left + c.width * 0.5;
+  return clamp(gate / Math.max(1, f.width) * 100, 5, 95);
+}
 function spawnUnit(side, kindOverride) {
   const kind = UNIT_DEF[kindOverride] ? kindOverride : "swordsman";
   const def = UNIT_DEF[kind];
-  // 大草坪：完全不设固定路线。出生点只在城门前，之后按敌我位置自由走位。
-  const base = side === 0 ? 15.8 : 84.2;
-  const offset = Math.random() * 1.6 - 0.8;
-  let y = 46 + Math.random() * 33;
+  const rescue = battle.rescueCharges[side] > 0;
+  // 出生点取城堡大门中心，先在大门内侧露头，再往战场走。
+  const base = castleGateX(side);
+  const offset = Math.random() * .8 - .4;
+  let y = 65 + Math.random() * 12;
   // 尽量避免一出生就叠在同一条线上，但不再使用固定站位带。
   for (let i = 0; i < 12; i++) {
-    const cand = 46 + Math.random() * 33;
+    const cand = 65 + Math.random() * 12;
     const minGap = activeUnits(side).reduce((m, u) => Math.min(m, Math.abs(u.y - cand)), 99);
     if (minGap > 7.2) { y = cand; break; }
   }
   const u = {
     id: battle.nextUnitId++, side, kind,
-    x: clamp(base + offset, 12, 88), y,
+    x: clamp(base + offset, 5, 95), y,
     hp: def.hp, maxHp: def.hp,
     atk: def.atk, range: def.range, speed: def.speed, cd: 0.25 + Math.random() * 0.35,
-    castleRange: def.castleRange, lifesteal: def.lifesteal || 0, dead: false, el: null, born: performance.now(),
+    castleRange: def.castleRange, lifesteal: def.lifesteal || 0, lifestealHeal: def.lifestealHeal || 0, lifestealChance: def.lifestealChance || 0.6, dead: false, el: null, born: performance.now(),
     slow: 0, slowFactor: 0, burn: 0, burnDps: 0, burnBy: null, burnAcc: 0
   };
   u.el = unitEl(u);
+  if (rescue) { battle.rescueCharges[side]--; armRescueUnit(u); }
   battle.units[side].push(u);
   battle.stats.spawned[side]++;
   updateUnitBar(u);
@@ -3679,6 +3932,36 @@ function showComboBanner(side, kind) {
   clearTimeout(el._t);
   el._t = setTimeout(() => el.classList.remove("show"), 1500);
 }
+function showRescueBanner(side) {
+  const el = $("comboBanner"); if (!el) return;
+  el.className = "combo-banner show rescue " + (side === 0 ? "a" : "b");
+  el.innerHTML = `<b>背水一战 · ${side === 0 ? "A" : "B"} 队</b><span>接下来 2 个兵：2 秒无敌 + 3 秒减伤</span>`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+function armRescueUnit(u) {
+  const now = performance.now();
+  u.invincibleUntil = now + 2000;
+  u.rescueDrUntil = now + 5000;
+  if (u.el) u.el.classList.add("rescue-invincible");
+  setTimeout(() => {
+    if (!u.el || u.dead) return;
+    u.el.classList.remove("rescue-invincible");
+    u.el.classList.add("rescue-dr");
+  }, 2000);
+  setTimeout(() => {
+    if (u.el) u.el.classList.remove("rescue-dr");
+  }, 5000);
+}
+function maybeTriggerRescue(side) {
+  if (!battle.active || battle.over || battle.rescueUsed[side]) return;
+  if (battle.hp[side] <= 0 || battle.hp[side] > battle.maxHp * 0.7) return;
+  battle.rescueUsed[side] = true;
+  battle.rescueCharges[side] = 2;
+  syncBarracks();
+  showRescueBanner(side);
+  setBattleMsg(`${side === 0 ? "A" : "B"} 队背水一战！接下来 2 个兵获得 2 秒无敌 + 3 秒减伤`, 2800);
+}
 function killUnit(u, bySide) {
   if (!u || u.dead) return;
   u.dead = true;
@@ -3686,24 +3969,56 @@ function killUnit(u, bySide) {
   renderProgress();
   if (u.el) {
     u.el.classList.add("dead");
-    setTimeout(() => { u.el && u.el.remove(); u.el = null; }, 620);
+    u.el.classList.remove("walking", "atk", "hit", "rescue-invincible", "rescue-dr", "rescue-block");
+    u.invincibleUntil = 0; u.rescueDrUntil = 0;
+    setTimeout(() => { u.el && u.el.remove(); u.el = null; }, 1760);
   }
   const idx = battle.units[u.side].indexOf(u);
   if (idx >= 0) setTimeout(() => { const j = battle.units[u.side].indexOf(u); if (j >= 0) battle.units[u.side].splice(j, 1); }, 650);
 }
-function damageUnit(target, dmg, bySide, source = null, dot = false) {
+function lifestealFx(source) {
+  const layer = $("effectLayer");
+  if (!layer || !source) return;
+  const el = document.createElement("div");
+  el.className = "lifesteal-fx";
+  el.style.left = (source.x + 2.3) + "%";
+  el.style.top = source.y + "%";
+  let html = '<span class="ls-beam"></span><span class="ls-aura"></span><span class="ls-ring"></span>';
+  for (let i = 0; i < 16; i++) {
+    const left = 10 + Math.random() * 80;
+    const drift = (Math.random() * 22 - 11).toFixed(1) + "px";
+    const start = -Math.round(Math.random() * 46);
+    const delay = (Math.random() * .24).toFixed(2);
+    html += `<i style="left:${left}%;--start:${start}px;--drift:${drift};animation-delay:${delay}s"></i>`;
+  }
+  el.innerHTML = html;
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+function damageUnit(target, dmg, bySide, source = null, dot = false, noCrit = false, ignoreRescue = false) {
   if (!target || target.dead) return 0;
+  const now = performance.now();
+  if (!ignoreRescue && target.invincibleUntil && now < target.invincibleUntil) {
+    if (target.el) {
+      target.el.classList.add("rescue-block");
+      setTimeout(() => target.el && target.el.classList.remove("rescue-block"), 220);
+    }
+    floatText(target.x, target.y - 10, "无敌", "rescue-txt");
+    return 0;
+  }
   if (!dot) hitSpark(target);
   let crit = false;
-  if (!dot && Math.random() < 0.15) { crit = true; dmg = Math.round(dmg * 1.55); }
+  if (!dot && !noCrit && Math.random() < 0.15) { crit = true; dmg = Math.round(dmg * 1.5); }
   // 盾卫光环：附近友军受到的伤害降低；盾卫自己也有 10% 格挡
   let guard = 0;
   if (target.kind === "guardian") guard = 0.10;
-  else {
+  else if (UNIT_DEF[target.kind] && UNIT_DEF[target.kind].role === "melee") {
+    // 只保护近战前排，后排远程不再吃盾卫光环
     const g = activeUnits(target.side).find(u => u.kind === "guardian" && Math.abs(u.x - target.x) <= (UNIT_DEF.guardian.aura || 9));
     if (g) guard = UNIT_DEF.guardian.auraReduce || 0.15;
   }
   if (guard) dmg = Math.max(1, Math.round(dmg * (1 - guard)));
+  if (!ignoreRescue && target.rescueDrUntil && now < target.rescueDrUntil) dmg = Math.max(1, Math.round(dmg * 0.75));
   target.hp -= dmg;
   updateUnitBar(target);
   if (target.el) {
@@ -3714,9 +4029,9 @@ function damageUnit(target, dmg, bySide, source = null, dot = false) {
   if (dot) floatText(target.x + fx, target.y - 6, "-" + dmg, "unit-dmg burn-dmg");
   else floatText(target.x + fx, target.y - 6 - Math.random() * 3, (crit ? "暴击 -" : "-") + dmg, crit ? "unit-dmg crit" : "unit-dmg");
   if (!dot) sfx.hit();
-  // 狂战士吸血：造成多少伤害，按比例回复自身
-  if (source && !source.dead && source.lifesteal && dmg > 0) {
-    const heal = Math.round(dmg * source.lifesteal);
+  // 狂战士吸血：仅 60% 概率触发，单次固定回复 5 点
+  if (source && !source.dead && (source.lifestealHeal || source.lifesteal) && dmg > 0 && Math.random() < (source.lifestealChance || 0.6)) {
+    const heal = source.lifestealHeal ? source.lifestealHeal : Math.round(dmg * source.lifesteal);
     if (heal > 0) {
       const before = source.hp;
       source.hp = Math.min(source.maxHp, source.hp + heal);
@@ -3724,6 +4039,7 @@ function damageUnit(target, dmg, bySide, source = null, dot = false) {
       if (gained > 0) {
         updateUnitBar(source);
         floatText(source.x, source.y - 8, "+" + gained, "heal-dmg");
+        lifestealFx(source);
         sfx.heal();
       }
     }
@@ -3778,7 +4094,7 @@ function impactProjectile(p) {
       if (u === p.target || u.dead) return;
       if (Math.abs(u.x - p.x2) <= p.splash && Math.abs(u.y - p.y2) <= 20) {
         applyProjectileEffect(p, u);
-        damageUnit(u, Math.max(5, Math.round(p.dmg * 0.45)), p.side, p.source);
+        damageUnit(u, Math.max(5, Math.round(p.dmg * 0.35)), p.side, p.source, false, true);
       }
     });
     const el = document.createElement("div"); el.className = "blast magic kind-" + p.kind; el.style.left = p.x2 + "%"; el.style.top = p.y2 + "%";
@@ -3800,6 +4116,7 @@ function castleHit(side, dmg, bySide) {
   shakeField();
   sfx.castle();
   setBattleMsg(`${bySide === 0 ? "A" : "B"} 队小兵攻到城门，${side === 0 ? "A" : "B"} 队城堡 -${dmg} HP`, 1600);
+  if (battle.hp[side] > 0) maybeTriggerRescue(side);
   if (battle.hp[side] <= 0 && !battle.over) {
     battle.phase = "ending";
     battle.locked = [true, true];
@@ -3853,7 +4170,7 @@ function thunderStrike(side) {
     bolt.style.left = u.x + "%"; bolt.style.top = Math.max(18, u.y - 24) + "%";
     bolt.style.animationDelay = (i * 55) + "ms";
     layer.appendChild(bolt); setTimeout(() => bolt.remove(), 780);
-    setTimeout(() => damageUnit(u, 14 + battle.streak[side] * 2, side), 150 + i * 55);
+    setTimeout(() => damageUnit(u, 14 + battle.streak[side] * 2, side, null, false, false, true), 150 + i * 55);
   });
   const title = document.createElement("div");
   title.className = "thunder-title " + (side === 0 ? "a" : "b");
@@ -4184,6 +4501,7 @@ function answer(side, value) {
   battle.locked[side] = true;
   if (ok) {
     battle.correct[side]++;
+    battle.wrongStreak[side] = 0;
     battle.streak[side]++;
     battle.maxStreak[side] = Math.max(battle.maxStreak[side], battle.streak[side]);
     battle.score[side] += 100 + battle.streak[side] * 10;
@@ -4198,11 +4516,16 @@ function answer(side, value) {
     if (side === 1 && state.mode === "solo") setTimeout(maybeAiDeploy, 520);
   } else {
     battle.wrong[side]++;
+    const n = battle.wrongStreak[side]++;
+    const penalty = Math.min(30, 10 + n * 5);
+    battle.gold[side] -= penalty;
+    const other = 1 - side;
+    battle.gold[other] = Math.min(999, battle.gold[other] + penalty);
     battle.streak[side] = 0;
     battle.score[side] = Math.max(0, battle.score[side] - 20);
-    setBattleMsg(`${side === 0 ? "A" : "B"} 队答错，连击中断，这题没有金币`, 1500);
+    setBattleMsg(`${side === 0 ? "A" : "B"} 队答错，扣 ${penalty} 金转给对方；连错会递增`, 1700);
     sfx.wrong();
-    panelFeedback(side, `答错，正确答案：${q.answer}`, false);
+    panelFeedback(side, `答错，正确答案：${q.answer}（罚 ${penalty} 金给对方）`, false);
     renderArmy(); renderScore();
   }
   renderProgress();
@@ -4286,8 +4609,9 @@ function startBattle() {
   battle.active = true; battle.over = false; battle.phase = "countdown"; battle.paused = false;
   battle.maxHp = state.hp; battle.hp = [state.hp, state.hp];
   battle.gold = [0, 0]; battle.earned = [0, 0]; battle.deployCd = [0, 0];
-  battle.score = [0, 0]; battle.correct = [0, 0]; battle.wrong = [0, 0];
+  battle.score = [0, 0]; battle.correct = [0, 0]; battle.wrong = [0, 0]; battle.wrongStreak = [0, 0];
   battle.streak = [0, 0]; battle.maxStreak = [0, 0];
+  battle.rescueUsed = [false, false]; battle.rescueCharges = [0, 0];
   battle.q = [null, null]; battle.locked = [true, true];
   battle.qNo = [0, 0]; battle.typed = ["", ""]; battle.seen = [new Set(), new Set()];
   battle.totalQ = state.time ? clamp(Math.round(state.time / 15), 12, 30) : 30;
@@ -4295,6 +4619,7 @@ function startBattle() {
   if (typeof VocabAIQ !== "undefined") {
     VocabAIQ.start({
       app: "arena",
+      types: [...state.types].filter(t => AI_ONLY_TYPES.has(t)),
       words: battle.pool.map(w => ({
         en: w.en, cn: w.cn, pos: w.pos,
         forms: (w.infl || []).map(x => ({ type: x.type, word: x.word })),
@@ -4598,10 +4923,10 @@ function openHistory() {
 function openRules() {
   openModal(`<h2>玩法说明</h2><p class="m-sub">课堂横屏 · 双人同屏 / 学生 VS AI</p><div class="rules">
     <p><b>目标</b>：答对单词题赚金币，再花金币从下方兵营点兵；小兵先与敌方小兵交战，清空对方小兵后才推进攻城。先把对方城堡血量打到 0，或时间结束时血量/得分领先即获胜。</p>
-    <p><b>金币</b>：答对一题获得 45 金币，连击每高 1 多 5 金币（最高 +30）。答错没有金币，连击中断，但金币不会清零。</p>
-    <p><b>六兵种</b>：近战是剑士（40）、盾卫（75，团队减伤）、狂战士（110，吸血+残血狂暴）；远程是弓手（55，单体高伤）、冰法师（120，命中减速）、火法师（150，灼烧+溅射）。近战血厚伤害低，远程血少伤害高；冰法师只降低移速和攻速，不会定身。</p>
+    <p><b>金币</b>：答对一题获得 45 金币，连击每高 1 多 5 金币（最高 +30）。答错按连续错误次数扣 10/15/20/25/30 金币，罚金直接转给对方；连错递增、封顶 30，答对后重置。金币可以为负，负数时无法出兵。</p>
+    <p><b>六兵种</b>：近战是剑士（40）、盾卫（75，9 格光环对前排减伤 15%）、狂战士（120，180 HP，60% 概率吸血 5 点，血量低于 40% 时攻击 +25%）；远程是弓手（60，13 格单体高伤）、冰法师（120，80 HP，命中减速 30%，持续 0.9 秒）、火法师（150，80 HP，溅射 4 格并灼烧 3 秒）。近战血厚伤害低，远程血少伤害高；冰法师只降低移速和攻速，不会定身。</p>
     <p><b>站位</b>：大草坪不设固定路线，小兵会在草坪上自由走位；近战自动贴近敌方阵线、聚成一团，远程自动留在己方近战队伍后方输出，不再分三条路线。</p>
-    <p><b>题型</b>：与《单词拳皇》一样，默认自动混合英译中、中译英、词性转换、名词复数，全部四选一；可在设置页勾选想练的题型，不出现默写、拼写或字母填空。</p>
+    <p><b>题型</b>：本地只出英译中、中译英；词性转换、名词复数、动词过去式、过去分词、语法填空由 AI 出题，未连接 AI 时不出这些题型，全部四选一。可在设置页勾选想练的题型，不出现默写、拼写或字母填空。</p>
     <p><b>操作</b>：点选 A/B/C/D 四个选项；双人模式两边可同时作答；点兵营卡片花金币出兵。</p>
     <p><b>隐私</b>：不联网、不上传；对战记录只存本机 localStorage。</p>
   </div><div class="m-actions"><button class="btn-gold" id="rulesClose">开始吧</button></div>`);
@@ -4719,7 +5044,7 @@ init();
   var ctx=null, pool=[], used=0, generated=0, inflight=0, lastError='', retryAt=0, seq=0;
   var usedWords={}, btn=null, modal=null, statusEl=null;
 
-  function saveCfg(){writeJSON(CFG_KEY,cfg); updateBtn();}
+  function saveCfg(){writeJSON(CFG_KEY,cfg); updateBtn(); try{window.dispatchEvent(new CustomEvent('vocabaiqchange'));}catch(e){}}
   function cacheKey(it){return [it.app||'',it.en||'',it.type||'',String(it.answer||'').toLowerCase()].join('|');}
   function cachePut(it,q){
     cache[cacheKey(it)]={q:q,t:Date.now()};
@@ -4755,7 +5080,8 @@ init();
   }
   function chooseItems(n){
     if(!ctx||!ctx.words||!ctx.words.length) return [];
-    var types=ctx.types&&ctx.types.length?ctx.types:['plural','past','pp','deriv','cloze'];
+    var types=(ctx&&ctx.types)||['plural','past','pp','deriv','cloze'];
+    if(!types.length) return [];
     var pairs=[];
     ctx.words.forEach(function(w){
       if(!w||usedWords[w.en]||ctx.exclude[lower(w.en)]) return;
@@ -5013,7 +5339,7 @@ init();
   }
 
   function start(opts){
-    ctx={app:opts&&opts.app||'app',words:normWords(opts&&opts.words||[]),types:(opts&&opts.types)||['plural','past','pp','deriv','cloze'],exclude:{}};
+    ctx={app:opts&&opts.app||'app',words:normWords(opts&&opts.words||[]),types:(opts&&Array.isArray(opts.types))?opts.types:['plural','past','pp','deriv','cloze'],exclude:{}};
     (opts&&opts.exclude||[]).forEach(function(x){ctx.exclude[lower(x)]=1;});
     pool=[];used=0;generated=0;inflight=0;usedWords={};lastError='';retryAt=0;updateBtn();
     // 先用上次校验过的缓存题
