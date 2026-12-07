@@ -259,11 +259,42 @@ document.addEventListener("click", (e) => {
 function goHome() {
   stopBattleTimers();
   stopCombat();
-  battle.active = false; battle.over = true; battle.phase = "idle";
+  battle.active = false; battle.over = true; battle.phase = "idle"; battle.paused = false;
   battle.introTimers.forEach(clearTimeout); battle.introTimers = [];
   $("battleIntro").classList.remove("show");
   closeModal();
   showScreen("home");
+}
+/* ===================== 战斗菜单 ===================== */
+function pauseBattle() {
+  if (!battle.active || battle.over || battle.phase !== "fight" || battle.paused) return;
+  battle.paused = true;
+  clearTimeout(battle.aiTimer); battle.aiTimer = null;
+}
+function resumeBattle() {
+  if (!battle.active || battle.over) return;
+  battle.paused = false;
+  if (battle.phase === "fight" && state.mode === "solo" && !battle.locked[1] && battle.q[1]) scheduleAI();
+}
+function openBattleMenu() {
+  if (!battle.active || battle.over) return;
+  if (battle.phase !== "fight") { toast("开战后才能暂停"); return; }
+  pauseBattle();
+  openModal(`<div class="battle-menu">
+    <div class="bm-kicker">BATTLE MENU</div>
+    <h2>战斗暂停</h2>
+    <p class="m-sub">当前进度已暂停，时间、AI 和小兵都会停下。</p>
+    <div class="bm-list">
+      <button class="bm-btn btn-gold" id="bmResume" type="button"><b>继续游戏</b><span>回到当前战斗</span></button>
+      <button class="bm-btn btn-dark" id="bmRestart" type="button"><b>重新开始</b><span>保留当前关卡和设置，本局进度清空</span></button>
+      <button class="bm-btn btn-dark bm-danger" id="bmHome" type="button"><b>返回首页</b><span>结束本局，回到首页</span></button>
+    </div>
+  </div>`, { noDismiss: true });
+  requestAnimationFrame(() => {
+    $("bmResume") && $("bmResume").addEventListener("click", () => { closeModal(); resumeBattle(); });
+    $("bmRestart") && $("bmRestart").addEventListener("click", () => { closeModal(); startBattle(); });
+    $("bmHome") && $("bmHome").addEventListener("click", () => { closeModal(); goHome(); });
+  });
 }
 /* ===================== 玩家注册 / 多用户 ===================== */
 let userDB = { users: {} };
@@ -1625,7 +1656,7 @@ function combatLoop(now) {
   if (!battle.lastFrame) battle.lastFrame = now;
   const dt = Math.min(0.05, (now - battle.lastFrame) / 1000);
   battle.lastFrame = now;
-  if (battle.phase === "fight") {
+  if (battle.phase === "fight" && !battle.paused) {
     // 单帧异常不能让整个 RAF 循环断掉，否则战场会永久停住。
     try { updateCombat(dt); } catch (err) { console.error("combat frame error", err); }
   }
@@ -1827,7 +1858,7 @@ function newQuestion(side) {
 /* ===================== AI ===================== */
 function scheduleAI() {
   clearTimeout(battle.aiTimer);
-  if (!battle.active || battle.over || state.mode !== "solo") return;
+  if (!battle.active || battle.over || battle.paused || state.mode !== "solo") return;
   const cfg = DIFF[state.difficulty];
   const delay = Math.round(cfg.delay * (0.82 + Math.random() * 0.4));
   battle.aiTimer = setTimeout(() => {
@@ -1865,7 +1896,7 @@ function startTimer() {
   battle.elapsed = 0;
   updateTimer();
   battle.timer = setInterval(() => {
-    if (!battle.active || battle.over) return;
+    if (!battle.active || battle.over || battle.paused) return;
     if (state.time === 0) { battle.elapsed++; updateTimer(); return; }
     battle.timeLeft--;
     if (battle.timeLeft <= 0) { battle.timeLeft = 0; updateTimer(); endBattle("time"); return; }
@@ -1884,7 +1915,8 @@ function startBattle() {
   stopBattleTimers();
   stopCombat();
   battle.introTimers.forEach(clearTimeout); battle.introTimers = [];
-  battle.active = true; battle.over = false; battle.phase = "countdown";
+  battle.active = true; battle.over = false; battle.phase = "countdown"; battle.paused = false;
+  $("battleMenuBtn").style.display = "";
   battle.maxHp = state.hp; battle.hp = [state.hp, state.hp];
   battle.gold = [0, 0]; battle.earned = [0, 0]; battle.deployCd = [0, 0];
   battle.score = [0, 0]; battle.correct = [0, 0]; battle.wrong = [0, 0];
@@ -1951,7 +1983,8 @@ function runIntro() {
 }
 function endBattle(reason) {
   if (!battle.active || battle.phase === "result") return;
-  battle.over = true; battle.active = false; battle.phase = "result";
+  battle.over = true; battle.active = false; battle.phase = "result"; battle.paused = false;
+  $("battleMenuBtn").style.display = "none";
   stopBattleTimers(); stopCombat();
   battle.introTimers.forEach(clearTimeout); battle.introTimers = [];
   $("battleIntro").classList.remove("show");
@@ -2237,6 +2270,7 @@ function bind() {
   $("backSelect").addEventListener("click", () => { goSelect(); });
   $("toSetup").addEventListener("click", () => requireUser(goSetup));
   $("startBattle").addEventListener("click", startBattle);
+  $("battleMenuBtn").addEventListener("click", openBattleMenu);
   $("modalClose").addEventListener("click", () => { if (!modalNoDismiss) closeModal(); });
   $("modalMask").addEventListener("click", (e) => { if (e.target === $("modalMask") && !modalNoDismiss) closeModal(); });
   $$("#rangeSeg button").forEach(b => b.addEventListener("click", () => {
@@ -2254,6 +2288,12 @@ function bind() {
   }));
   document.addEventListener("keydown", (e) => {
     if (state.screen !== "battle" || !battle.active || battle.over) return;
+    if (e.key === "Escape" && battle.phase === "fight") {
+      e.preventDefault();
+      if (battle.paused) { closeModal(); resumeBattle(); } else { openBattleMenu(); }
+      return;
+    }
+    if (battle.paused) return;
     if (e.target && e.target.tagName === "INPUT") return;
     const side = battle.focusSide;
     const q = battle.q[side];
