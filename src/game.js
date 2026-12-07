@@ -600,6 +600,18 @@ function inflTypesFor(t) {
   if (t === "deriv") return DERIV_TYPES;
   return null;
 }
+function derivForms(w) {
+  const seen = new Set(), out = [];
+  for (const list of [w.clForms || [], w.infl || []]) {
+    for (const x of list) {
+      if (!DERIV_TYPES.includes(x.type)) continue;
+      const s = String(x.word || "").toLowerCase();
+      if (!s || seen.has(s)) continue;
+      seen.add(s); out.push({ type: x.type, word: s });
+    }
+  }
+  return out;
+}
 function derivFamily(w) {
   const seen = new Set(), out = [];
   const add = (v) => {
@@ -608,11 +620,11 @@ function derivFamily(w) {
     seen.add(s); out.push(s);
   };
   add(w.en);
-  for (const x of (w.infl || [])) add(x.word);
+  for (const x of derivForms(w)) add(x.word);
   return out;
 }
 function hasDerivFamily(w) {
-  return !!(w && derivFamily(w).length >= 3 && hasInflTypes(w, DERIV_TYPES));
+  return !!(w && derivFamily(w).length >= 3 && derivForms(w).length > 0);
 }
 function hasInflTypes(w, types) {
   return !!(w.infl && w.infl.some(x => types.includes(x.type)));
@@ -946,14 +958,15 @@ function realFormPool(type) {
 function inflQuestion(word, pool, forcedTypes = null, typeId = "infl") {
   if (typeId === "plural" && !pluralEligible(word)) return choiceQuestion("en2cn", word, pool);
   if ((typeId === "past" || typeId === "pp") && !verbEligible(word, typeId)) return choiceQuestion("en2cn", word, pool);
+  const isDeriv = typeId === "deriv";
+  const sourceForms = (w) => isDeriv ? derivForms(w) : (w.infl || []);
   const countByType = {};
-  for (const w of pool) for (const x of (w.infl || [])) countByType[x.type] = (countByType[x.type] || 0) + 1;
-  const candidates = (word.infl || []).filter(x => !forcedTypes || forcedTypes.includes(x.type));
+  for (const w of pool) for (const x of sourceForms(w)) countByType[x.type] = (countByType[x.type] || 0) + 1;
+  const candidates = sourceForms(word).filter(x => !forcedTypes || forcedTypes.includes(x.type));
   if (!candidates.length) return choiceQuestion("en2cn", word, pool);
   const good = candidates.filter(x => (countByType[x.type] || 0) >= 4);
   const f = pick(good.length ? good : candidates);
   const answer = f.word;
-  const isDeriv = typeId === "deriv";
   // 词族太小的词不出词性转换，避免只剩两个选项。
   if (isDeriv && derivFamily(word).length < 3) return choiceQuestion("en2cn", word, pool);
   const seen = new Set([answer.toLowerCase()]);
@@ -967,7 +980,7 @@ function inflQuestion(word, pool, forcedTypes = null, typeId = "infl") {
   if (isDeriv) {
     // 词性转换只从同一个词的词族里出选项：success / successful / succeed / successfully。
     // 同一种词性只保留正确答案，避免出现两个都算对的选项（如 focused / unfocused）。
-    const formType = new Map((word.infl || []).map(x => [String(x.word).toLowerCase(), x.type]));
+    const formType = new Map(derivForms(word).map(x => [x.word, x.type]));
     for (const v of shuffle(derivFamily(word))) {
       const t = formType.get(v);
       if (t && t === f.type) continue;
