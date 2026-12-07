@@ -131,6 +131,14 @@ const sfx = {
   win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, "square", 0.07, i * 0.12)); },
   lose() { [392, 330, 262].forEach((f, i) => tone(f, 0.28, "sawtooth", 0.06, i * 0.15)); },
   castle() { tone(110, 0.3, "sawtooth", 0.1); tone(65, 0.42, "square", 0.08, 0.04); tone(220, 0.18, "square", 0.05, 0.02); },
+  thunder() {
+    if (!this._ok("thunder", 420)) return;
+    noiseBurst(0.42, 0.03, 680, 0.65);
+    noiseBurst(0.16, 0.022, 3200, 1.1, 0.01);
+    tone(72, 0.5, "sawtooth", 0.09);
+    tone(48, 0.68, "sine", 0.07, 0.04);
+    tone(150, 0.22, "square", 0.04, 0.02);
+  },
   click() { tone(620, 0.05, "square", 0.03); startBgm(); },
   arrow() {
     if (!this._ok("arrow", 55)) return;
@@ -1073,9 +1081,9 @@ const UNIT_DEF = {
   guardian: { name: "盾卫", short: "盾", sym: "unitGuardian", role: "melee", cost: 75, hp: 320, atk: 6, range: 4.7, speed: 4.0, cd: 1.35, castleRange: 4.6, aura: 9, auraReduce: 0.15, fx: "aura", fxLabel: "护盾光环" },
   berserker: { name: "狂战士", short: "狂", sym: "unitBerserker", role: "melee", cost: 110, hp: 190, atk: 26, range: 4.9, speed: 5.8, cd: 0.95, castleRange: 4.8, lifesteal: 0.3, enrage: 0.25, fx: "lifesteal", fxLabel: "吸血 · 残血狂暴" },
   // 远程：血少、伤害高，贵的有减速 / 灼烧
-  archer: { name: "弓手", short: "弓", sym: "unitArcher", role: "ranged", cost: 55, hp: 55, atk: 24, range: 13, speed: 4.4, cd: 1.15, castleRange: 10.5, projectile: "arrow", fx: "none", fxLabel: "单体高伤" },
-  frost: { name: "冰法师", short: "冰", sym: "unitFrost", role: "ranged", cost: 120, hp: 60, atk: 30, range: 15, speed: 3.3, cd: 1.85, castleRange: 11.5, projectile: "orb", slow: 0.3, slowTime: 1.6, fx: "slow", fxLabel: "命中减速" },
-  pyro: { name: "火法师", short: "火", sym: "unitPyro", role: "ranged", cost: 150, hp: 75, atk: 40, range: 17, speed: 3.0, cd: 2.1, castleRange: 14.5, projectile: "orb", splash: 5.5, burn: 6, burnTime: 3, fx: "burn", fxLabel: "灼烧 · 溅射" }
+  archer: { name: "弓手", short: "弓", sym: "unitArcher", role: "ranged", cost: 55, hp: 55, atk: 24, range: 13, speed: 4.4, cd: 1.15, castleRange: 66.5, projectile: "arrow", fx: "none", fxLabel: "单体高伤" },
+  frost: { name: "冰法师", short: "冰", sym: "unitFrost", role: "ranged", cost: 120, hp: 60, atk: 30, range: 15, speed: 3.3, cd: 1.85, castleRange: 66.5, projectile: "orb", slow: 0.3, slowTime: 1.6, fx: "slow", fxLabel: "命中减速" },
+  pyro: { name: "火法师", short: "火", sym: "unitPyro", role: "ranged", cost: 150, hp: 75, atk: 40, range: 17, speed: 3.0, cd: 2.1, castleRange: 66.5, projectile: "orb", splash: 5.5, burn: 6, burnTime: 3, fx: "burn", fxLabel: "灼烧 · 溅射" }
 };
 const UNIT_KEYS = ["swordsman", "guardian", "berserker", "archer", "frost", "pyro"];
 const GOLD_BASE = 45, GOLD_STEP = 5, GOLD_MAX_BONUS = 30;
@@ -1484,28 +1492,55 @@ function attackCastle(u, side) {
     if (ptype === "arrow") sfx.arrow();
   }
 }
+function healThunder(u, amount) {
+  if (!u || u.dead || u.hp >= u.maxHp) return 0;
+  const before = u.hp;
+  u.hp = Math.min(u.maxHp, u.hp + amount);
+  const gained = Math.round(u.hp - before);
+  if (gained <= 0) return 0;
+  updateUnitBar(u);
+  floatText(u.x, u.y - 8, "+" + gained, "heal-dmg");
+  lifestealFx(u);
+  sfx.heal();
+  return gained;
+}
 function thunderStrike(side) {
   const layer = $("effectLayer"); if (!layer) return;
   const comboEl = $("comboBanner");
   if (comboEl) { comboEl.classList.remove("show"); clearTimeout(comboEl._t); }
+  const streak = battle.streak[side];
   const flash = document.createElement("div");
   flash.className = "thunder-flash";
   layer.appendChild(flash); setTimeout(() => flash.remove(), 620);
-  const foes = activeUnits(1 - side).slice(0, 5);
+  const dmgPct = 0.20 + streak * 0.01;
+  const foes = activeUnits(1 - side)
+    .filter(u => UNIT_DEF[u.kind] && UNIT_DEF[u.kind].role === "ranged")
+    .sort((a, b) => a.hp - b.hp)
+    .slice(0, 3);
   foes.forEach((u, i) => {
     const bolt = document.createElement("i");
     bolt.className = "thunder-bolt";
     bolt.style.left = u.x + "%"; bolt.style.top = Math.max(18, u.y - 24) + "%";
     bolt.style.animationDelay = (i * 55) + "ms";
     layer.appendChild(bolt); setTimeout(() => bolt.remove(), 780);
-    setTimeout(() => damageUnit(u, 14 + battle.streak[side] * 2, side), 150 + i * 55);
+    const dmg = Math.max(1, Math.round(u.maxHp * dmgPct));
+    setTimeout(() => damageUnit(u, dmg, side, null, false, true, true), 150 + i * 55);
+  });
+  const healPct = 0.08 + streak * 0.01;
+  const allies = activeUnits(side)
+    .filter(u => u.hp < u.maxHp)
+    .sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))
+    .slice(0, 2);
+  allies.forEach((u, i) => {
+    const amount = Math.max(1, Math.round(u.maxHp * healPct));
+    setTimeout(() => healThunder(u, amount), 300 + i * 190);
   });
   const title = document.createElement("div");
   title.className = "thunder-title " + (side === 0 ? "a" : "b");
-  title.innerHTML = `<b>${side === 0 ? "A" : "B"} 队 · ${battle.streak[side]} 连击</b><span>雷霆一击</span>`;
+  title.innerHTML = `<b>${side === 0 ? "A" : "B"} 队 · ${streak} 连击</b><span>雷霆一击 · 后排受创 + 残血回复</span>`;
   layer.appendChild(title); setTimeout(() => title.remove(), 2100);
-  setBattleMsg(`${side === 0 ? "A" : "B"} 队 ${battle.streak[side]} 连击 · 雷霆一击，敌军前线受创！`, 1900);
-  shakeField(); sfx.castle();
+  setBattleMsg(`${side === 0 ? "A" : "B"} 队 ${streak} 连击 · 雷霆一击：后排受创，残血回复！`, 1900);
+  shakeField(); sfx.thunder();
 }
 const Y_WEIGHT = 0.62;
 const Y_SPEED = 1.9;
@@ -1530,7 +1565,14 @@ function separateUnits() {
       for (let j = i + 1; j < arr.length; j++) {
         const a = arr[i], b = arr[j];
         const dx = b.x - a.x, dy = b.y - a.y;
-        const sameRole = UNIT_DEF[a.kind].role === UNIT_DEF[b.kind].role;
+        const aRole = UNIT_DEF[a.kind].role, bRole = UNIT_DEF[b.kind].role;
+        if (aRole !== bRole) {
+          const melee = aRole === "melee" ? a : b;
+          const ranged = aRole === "melee" ? b : a;
+          const meleeBehind = a.side === 0 ? melee.x < ranged.x : melee.x > ranged.x;
+          if (meleeBehind) continue; // 后到的近战可以从远程身位穿过去攻城堡
+        }
+        const sameRole = aRole === bRole;
         const gapX = sameRole ? minX : 0.9;
         if (Math.abs(dx) >= gapX || Math.abs(dy) >= minY) continue;
         const px = (gapX - Math.abs(dx)) / 2;
@@ -1603,7 +1645,8 @@ function updateCombat(dt) {
         }, null).e;
       }
       // 远程尽量站在近战身后；但如果“后排位置”本身够不到目标，就不能死守后排，否则会站着不动。
-      const hold = (def.role === "ranged" && frontX != null) ? (side === 0 ? frontX - 5.2 : frontX + 5.2) : null;
+      const holdGap = def.role === "ranged" ? def.range * 0.5 : 0;
+      const hold = (def.role === "ranged" && frontX != null) ? (side === 0 ? frontX - holdGap : frontX + holdGap) : null;
       const targetDist = target ? weightedDist(u, target) : null;
       const holdDist = (hold != null && target) ? weightedDist({ x: hold, y: u.y }, target) : Infinity;
       const holdCanHit = holdDist <= def.range - .25;
@@ -1628,15 +1671,26 @@ function updateCombat(dt) {
           if (u.cd <= 0) { u.cd = def.cd; attackUnit(u, target); }
         }
       } else {
-        const dist = Math.abs(castleX - u.x);
-        if (dist > u.castleRange + .08) {
-          setUnitMode(u, "walk"); unitDust(u);
-          let tx = castleX;
-          if (hold != null) tx = side === 0 ? Math.min(tx, hold) : Math.max(tx, hold);
-          moveUnitToward(u, tx, u.y, dt, u.speed * slowMul, 0);
+        if (def.role === "ranged") {
+          // 远程在固定的远程攻城线开火，不再跟着近战往前压，避免贴脸和堵路。
+          const dist = Math.abs(castleX - u.x);
+          if (dist > u.castleRange + .08) {
+            setUnitMode(u, "walk"); unitDust(u);
+            moveUnitToward(u, castleX, u.y, dt, u.speed * slowMul, 0);
+          } else {
+            setUnitMode(u, "siege");
+            if (u.cd <= 0) { u.cd = def.cd; attackCastle(u, 1 - side); }
+          }
         } else {
-          setUnitMode(u, "siege");
-          if (u.cd <= 0) { u.cd = def.cd; attackCastle(u, 1 - side); }
+          // 近战必须走到城门口才能挥刀，杜绝隔空拆家。
+          const atGate = side === 0 ? u.x >= 82.0 : u.x <= 18.0;
+          if (!atGate) {
+            setUnitMode(u, "walk"); unitDust(u);
+            moveUnitToward(u, castleX, u.y, dt, u.speed * slowMul, 0);
+          } else {
+            setUnitMode(u, "siege");
+            if (u.cd <= 0) { u.cd = def.cd; attackCastle(u, 1 - side); }
+          }
         }
       }
     });

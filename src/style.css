@@ -57,6 +57,8 @@ body.page-leaving #app{opacity:0;pointer-events:none}
   box-shadow:0 2px 0 #12061f,inset 0 0 0 2px #f3cf7a33;transition:.14s}
 .icon-btn:hover{transform:translateY(-1px);box-shadow:0 3px 0 #12061f,0 0 14px #f3cf7a55,inset 0 0 0 2px #f3cf7a66}
 .icon-btn.small{width:30px;height:30px;font-size:14px}
+.hub-back{display:inline-flex;width:auto;height:38px;padding:0 13px;border-radius:19px;gap:5px;font-size:12px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+@media (max-width:560px){.hub-back{padding:0 10px}.hub-back .hb-text{display:none}}
 .ribbon{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:3px 24px;
   color:#3a2208;font-weight:900;font-size:12px;letter-spacing:.16em;
   background:linear-gradient(#fff0b8,#f3cf7a 45%,#c99a30);border-top:1px solid #fff3c4;border-bottom:1px solid #8a5a1a;
