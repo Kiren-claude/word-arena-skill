@@ -272,9 +272,9 @@ def main():
     html = tpl.replace("const DATA = __DATA__;",
                        "const DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";")
     if args.hub:
-        html = html.replace(
-            'const href = onDoubao ? "https://4mfh55wbxs1ku.doubao.link/app/app_17keann35e6" : "./index.html";',
-            'const href = ' + json.dumps(args.hub, ensure_ascii=False) + ';')
+        html = re.sub(r'const href = "https://4mfh55[^"]*";',
+                      'const href = ' + json.dumps(args.hub, ensure_ascii=False) + ';',
+                      html, count=1)
     html = re.sub(r'<base\s+href="[^"]*">', '<base href="./">', html, count=1)
     html = (html.replace("__TOTAL_WORDS__", str(total_words))
                 .replace("__TOTAL_INFL__", str(total_infl))

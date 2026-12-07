@@ -60,6 +60,7 @@ const state = {
   playerName: "未注册",
   rankLevel: "normal",
   rankToken: 0,
+  rankAdminKey: "",
   pool: [],
   history: []
 };
@@ -470,6 +471,19 @@ function selectedUnitLabel() {
   if (state.range === "book") return t.name + " · 整册测试";
   const l = lesson(); return l ? l.name : "";
 }
+// 全局关卡号：每本书按“4 个单元 + 1 个整册汇总”连续编号。
+function themeBaseLevel(index) {
+  let n = 0;
+  for (let i = 0; i < index; i++) n += (DATA.themes[i].lessons.length + 1);
+  return n;
+}
+function selectedUnitMeta() {
+  const t = theme(); if (!t) return null;
+  const base = themeBaseLevel(state.themeIndex);
+  if (state.range === "book") return { level: base + t.lessons.length + 1, label: t.name + " · 整册汇总" };
+  const l = lesson(); if (!l) return null;
+  return { level: base + state.lessonIndex + 1, label: t.name + " · 第" + (state.lessonIndex + 1) + "单元" };
+}
 function bookWords() {
   const t = theme(); if (!t) return [];
   const seen = new Set(), out = [];
@@ -494,27 +508,32 @@ function hasHistory(themeName, lessonName) {
 function renderUnits() {
   const t = theme(); if (!t) return;
   const wholeDone = hasHistory(t.name, t.name + " · 整册测试");
+  const baseLevel = themeBaseLevel(state.themeIndex);
+  const wholeLevel = baseLevel + t.lessons.length + 1;
   const whole = `<button class="unit-card whole ${state.range === "book" ? "on" : ""}" data-whole="1">
     <span class="unit-no">册</span><span class="unit-check"></span>
     <span class="unit-watermark">ALL</span>
     <span class="unit-tag">WHOLE BOOK</span>
     <h3>${esc(t.name)}整册测试</h3>
     <span class="meta">${bookWords().length} 词 · ${t.lessons.length} 个单元合并出题</span>
+    <span class="unit-level">第 ${wholeLevel} 关</span>
     <span class="status ${wholeDone ? "done" : ""}">${wholeDone ? "已对战" : "暂无记录"}</span>
     <span class="pick-hint">${state.range === "book" ? "已选择 ✓" : "点击选择整册 →"}</span>
   </button>`;
-  $("unitsGrid").innerHTML = whole + t.lessons.map((l, i) => {
+  $("unitsGrid").innerHTML = t.lessons.map((l, i) => {
     const done = hasHistory(t.name, l.name);
+    const level = baseLevel + i + 1;
     return `<button class="unit-card ${state.range === "unit" && state.lessonPicked && i === state.lessonIndex ? "on" : ""}" data-unit="${i}">
       <span class="unit-no">${i + 1}</span><span class="unit-check"></span>
       <span class="unit-watermark">${String(i + 1).padStart(2, "0")}</span>
       <span class="unit-tag">UNIT ${i + 1}</span>
       <h3>${esc(l.name.replace(/^Unit\s*\d+\s*/i, ""))}</h3>
       <span class="meta">${l.words.length} 词 · 本单元独立出题</span>
+      <span class="unit-level">第 ${level} 关</span>
       <span class="status ${done ? "done" : ""}">${done ? "已对战" : "暂无记录"}</span>
       <span class="pick-hint">${state.range === "unit" && state.lessonPicked && i === state.lessonIndex ? "已选择 ✓" : "点击选择此单元 →"}</span>
     </button>`;
-  }).join("");
+  }).join("") + whole;
   $$("#unitsGrid [data-whole]").forEach(b => b.addEventListener("click", () => {
     state.range = "book"; state.lessonIndex = 0; state.lessonPicked = true;
     renderUnits(); updateSelectFoot(); sfx.click();
@@ -532,7 +551,8 @@ function updateSelectFoot() {
   if (!state.lessonPicked) $("selectHint").textContent = "先选择一册教材，再选择整册或单元";
   else {
     const n = state.range === "book" ? bookWords().length : unitWords().length;
-    $("selectHint").textContent = `已选择：${selectedUnitLabel()}（${n} 词）`;
+    const m = selectedUnitMeta();
+    $("selectHint").textContent = `已选择：${m ? "第 " + m.level + " 关 · " : ""}${selectedUnitLabel()}（${n} 词）`;
   }
 }
 function goSelect() {
@@ -974,6 +994,23 @@ function writeQuestion(type, word) {
   };
 }
 function makeQuestion(side) {
+  // AI 题只占约 40%，且池子达到阈值才启用；不合格或没生成出来就继续走本地题库。
+  if (typeof VocabAIQ !== "undefined" && VocabAIQ.shouldUse() && Math.random() < VocabAIQ.ratio()) {
+    const aq = VocabAIQ.takeAny();
+    if (aq) {
+      const w = battle.pool.find(x => x.en.toLowerCase() === String(aq.word || "").toLowerCase()) || { en: aq.word, cn: "" };
+      return {
+        type: aq.type,
+        label: (TYPE_DEF[aq.type] || {}).label || "AI 题",
+        stem: aq.stem,
+        sub: (w && w.cn ? w.cn + " · " : "") + (aq.sub || "选出正确形式"),
+        options: aq.options,
+        answer: aq.answer,
+        word: w,
+        ai: true
+      };
+    }
+  }
   // 与《单词拳皇》一致：英译中、中译英、词性转换、名词复数、语法填空，全部四选一，默认自动混合。
   const other = battle.q[1 - side];
   const exclude = other ? other.word.en : null;
@@ -1856,8 +1893,19 @@ function startBattle() {
   battle.qNo = [0, 0]; battle.typed = ["", ""]; battle.seen = [new Set(), new Set()];
   battle.totalQ = state.time ? clamp(Math.round(state.time / 15), 12, 30) : 30;
   battle.pool = state.pool.length ? state.pool : poolByRange();
+  if (typeof VocabAIQ !== "undefined") {
+    VocabAIQ.start({
+      app: "arena",
+      words: battle.pool.map(w => ({
+        en: w.en, cn: w.cn, pos: w.pos,
+        forms: (w.infl || []).map(x => ({ type: x.type, word: x.word })),
+        cloze: (w.cl || []).map(c => ({ sentence: c[0], answer: c[1], base: c[2] || w.en }))
+      }))
+    });
+  }
   battle.focusSide = 0;
   battle.difficulty = state.difficulty;
+  battle.unitMeta = selectedUnitMeta();
   battle.rankSubmitted = false;
   battle.units = [[], []]; battle.nextUnitId = 1;
   battle.stats = { spawned: [0, 0], kills: [0, 0], castleHits: [0, 0], castleDmg: [0, 0], goldEarned: [0, 0] };
@@ -1871,7 +1919,7 @@ function startBattle() {
   });
   $("team1").textContent = state.mode === "solo" ? currentUser.name : "A 队";
   $("team2").textContent = state.mode === "solo" ? "B 队 · AI" : "B 队";
-  $("p2Name").textContent = state.mode === "solo" ? `B 队 · AI ${DIFF[state.difficulty].label}` : "B 队 · 深紫";
+  $("p2Name").textContent = state.mode === "solo" ? `B 队 · AI ${DIFF[state.difficulty].label}` : "B 队 · 蓝方";
   renderHp(); renderScore(); renderArmy(true); renderProgress();
   showScreen("battle");
   startCombatLoop();
@@ -1958,24 +2006,67 @@ function saveRankRows(rows) {
 }
 function rankLocalRows(level) {
   return loadRankRows().filter(r => r.level === level)
-    .sort((a, b) => Number(b.stage || 0) - Number(a.stage || 0) || Number(a.at || 0) - Number(b.at || 0))
+    .sort((a, b) => (Number(b.curriculumLevel || 0) - Number(a.curriculumLevel || 0)) || (Number(b.stage || 0) - Number(a.stage || 0)) || (Number(a.at || 0) - Number(b.at || 0)))
     .slice(0, 80);
 }
 function rankName() {
   return currentUser ? currentUser.name : "未注册";
 }
+function rankUnitLabel(value) {
+  const s = String(value || "").trim();
+  return (!s || /^第\s*\d+\s*关$/.test(s)) ? "未标注单元" : s;
+}
+// 新格式：第2关 · 必修一 · 第2单元；旧记录只有“第41关”，无法还原教材单元。
+function parseUnitLesson(value) {
+  const s = String(value || "").trim();
+  const m = s.match(/^第\s*(\d+)\s*关\s*[·:：\-]\s*(.+)$/);
+  if (m && m[2]) return { level: Number(m[1]) || 0, label: m[2].trim() };
+  return { level: 0, label: rankUnitLabel(s) };
+}
 function rankRowHTML(r, i) {
   const me = !!currentUser && r.name === currentUser.name;
+  const lvl = Number(r.curriculumLevel || 0);
+  const stage = Number(r.stage || 0);
+  const stageHtml = lvl
+    ? `<b>第 ${lvl} 关</b><small>本局 ${stage} 题</small>`
+    : `<b>—</b><small>${stage ? "本局 " + stage + " 题" : "旧记录"}</small>`;
+  const delHtml = state.rankAdminKey && r.online && r.rawNick
+    ? `<button class="rank-del" data-del-nick="${esc(encodeURIComponent(r.rawNick))}" title="删除该用户的在线成绩">×</button>`
+    : "";
   return `<div class="rank-row${me ? " me" : ""}">
     <div class="rank-no">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</div>
-    <div class="rank-name">${esc(r.name)}<em>${r.online ? "在线" : "本机"}</em></div>
-    <div class="rank-stage">${Number(r.stage || 0)} 关</div>
+    <div class="rank-name">${esc(r.name)}<em>${r.online ? "在线" : "本机"}</em><span class="rank-unit">${esc(rankUnitLabel(r.unitLabel || r.lesson))}</span></div>
+    <div class="rank-stage">${stageHtml}${delHtml}</div>
   </div>`;
 }
 function paintRank(rows, status) {
   const list = $("rankList"); if (!list) return;
-  list.innerHTML = rows.length ? rows.map(rankRowHTML).join("") : '<div class="rank-empty">还没有记录。先打一局单人 AI，答得越多关卡越高。</div>';
+  list.innerHTML = rows.length ? rows.map(rankRowHTML).join("") : '<div class="rank-empty">还没有记录。先打一局单人 AI，关卡会按教材单元记录。</div>';
+  list.querySelectorAll("[data-del-nick]").forEach(btn => btn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    let raw = "";
+    try { raw = decodeURIComponent(btn.dataset.delNick || ""); } catch (err) { return; }
+    if (raw) await deleteRankUser(raw);
+  }));
   if ($("rankStatus")) $("rankStatus").textContent = status || "";
+}
+async function deleteRankUser(rawNick) {
+  if (!state.rankAdminKey) { toast("请先开启管理模式"); return; }
+  if (!confirm("删除「" + rawNick + "」的全部在线成绩？删除后不可恢复。")) return;
+  try {
+    const url = RANK_ENDPOINT + "/delete?key=" + encodeURIComponent(state.rankAdminKey) + "&nick=" + encodeURIComponent(rawNick);
+    const res = await fetch(url, { cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 403) state.rankAdminKey = "";
+      throw new Error(data && data.error ? data.error : ("HTTP " + res.status));
+    }
+    toast("已删除 " + (data.removed || 0) + " 条成绩");
+    loadRank(state.rankLevel);
+  } catch (e) {
+    toast("删除失败：" + (e.message || "网络错误"));
+    if (!state.rankAdminKey && $("rankAdminBtn")) $("rankAdminBtn").textContent = "管理";
+  }
 }
 async function fetchArenaRank(level) {
   const ctl = new AbortController();
@@ -1991,22 +2082,26 @@ async function fetchArenaRank(level) {
       if (!nick.startsWith(prefix)) return null;
       const name = nick.slice(prefix.length).trim();
       if (!name) return null;
+      const meta = parseUnitLesson(x.lesson);
       return {
         name,
         level,
         stage: Number(x.best || x.bestTotal || x.correct || 0) || 0,
+        unitLabel: meta.label,
+        curriculumLevel: meta.level,
+        rawNick: nick,
         at: Number(x.at || 0) || 0,
         online: true
       };
     }).filter(x => x && x.stage > 0)
-      .sort((a, b) => b.stage - a.stage || a.at - b.at)
+      .sort((a, b) => (b.curriculumLevel || 0) - (a.curriculumLevel || 0) || b.stage - a.stage || a.at - b.at)
       .slice(0, 80);
   } finally { clearTimeout(timer); }
 }
 function mergeRankRows(online, local) {
   const merged = online.slice();
   local.forEach(r => { if (!merged.some(x => x.name === r.name)) merged.push(r); });
-  return merged.sort((a, b) => Number(b.stage || 0) - Number(a.stage || 0) || Number(a.at || 0) - Number(b.at || 0)).slice(0, 60);
+  return merged.sort((a, b) => (Number(b.curriculumLevel || 0) - Number(a.curriculumLevel || 0)) || (Number(b.stage || 0) - Number(a.stage || 0)) || (Number(a.at || 0) - Number(b.at || 0))).slice(0, 60);
 }
 async function loadRank(level) {
   const token = ++state.rankToken;
@@ -2015,7 +2110,7 @@ async function loadRank(level) {
   try {
     const online = await fetchArenaRank(level);
     if (token !== state.rankToken || !$("rankList")) return;
-    paintRank(mergeRankRows(online, local), "在线榜已连接 · " + online.length + " 人 · 每题一关");
+    paintRank(mergeRankRows(online, local), "在线榜已连接 · " + online.length + " 人 · 按教材关卡");
   } catch (e) {
     if (token !== state.rankToken || !$("rankList")) return;
     paintRank(local, "在线榜暂不可用 · 仅显示本机记录");
@@ -2026,12 +2121,12 @@ function openRank(level) {
   state.rankLevel = lv;
   const tabs = Object.entries(DIFF).map(([id, d]) => `<button class="rank-tab ${id === lv ? "on" : ""}" data-level="${id}">${d.label}难度</button>`).join("");
   openModal(`<h2>AI 对战排行榜</h2>
-    <p class="m-sub">单人模式 · 每答一题推进一关 · 三个难度独立排行 · 在线昵称公开</p>
+    <p class="m-sub">大字为教材关卡，小字为单元 · 三个难度独立排行</p>
     <div class="rank-tabs" id="rankTabs">${tabs}</div>
     <div class="rank-current"><label>当前玩家</label><b>${esc(rankName())}</b><button id="rankUserBtn">${currentUser ? "切换玩家" : "注册玩家"}</button></div>
     <div class="rank-status" id="rankStatus">准备读取…</div>
     <div class="rank-list" id="rankList"></div>
-    <div class="m-actions"><button class="btn-gold" id="rankClose">关闭</button></div>`);
+    <div class="m-actions"><button class="btn-dark" id="rankAdminBtn">${state.rankAdminKey ? "退出管理" : "管理"}</button><button class="btn-gold" id="rankClose">关闭</button></div>`);
   $$("#rankTabs [data-level]").forEach(b => b.addEventListener("click", () => {
     state.rankLevel = b.dataset.level;
     $$("#rankTabs [data-level]").forEach(x => x.classList.toggle("on", x === b));
@@ -2040,22 +2135,39 @@ function openRank(level) {
   $("rankUserBtn").addEventListener("click", () => {
     openUserModal(() => openRank(state.rankLevel));
   });
-  $("rankClose").addEventListener("click", () => { state.rankToken++; closeModal(); });
+  $("rankAdminBtn").addEventListener("click", () => {
+    const btn = $("rankAdminBtn");
+    if (state.rankAdminKey) {
+      state.rankAdminKey = "";
+      if (btn) btn.textContent = "管理";
+      toast("已退出管理模式");
+      loadRank(state.rankLevel);
+      return;
+    }
+    const key = prompt("输入排行榜管理员口令（仅本次页面有效）");
+    if (!key || !key.trim()) return;
+    state.rankAdminKey = key.trim();
+    if (btn) btn.textContent = "退出管理";
+    toast("管理模式：点每条右侧 × 删除该用户");
+    loadRank(state.rankLevel);
+  });
+  $("rankClose").addEventListener("click", () => { state.rankAdminKey = ""; state.rankToken++; closeModal(); });
   loadRank(lv);
 }
 function submitArenaRank(stage) {
   if (state.mode !== "solo" || battle.rankSubmitted || !currentUser) return;
   battle.rankSubmitted = true;
   const name = currentUser.name;
+  const meta = battle.unitMeta || selectedUnitMeta() || { level: 0, label: "" };
   const rows = loadRankRows();
-  rows.push({ name, level: state.difficulty, stage, at: Date.now() });
+  rows.push({ name, level: state.difficulty, stage, unitLabel: meta.label, curriculumLevel: meta.level, at: Date.now() });
   saveRankRows(rows);
   const duration = state.time ? Math.max(1, state.time - battle.timeLeft) : Math.max(1, battle.elapsed);
   const prefix = RANK_PREFIX[state.difficulty] || RANK_PREFIX.normal;
   const params = new URLSearchParams({
     nick: (prefix + name).slice(0, 20),
     theme: "wordarena",
-    lesson: "第" + stage + "关",
+    lesson: meta.level ? ("第" + meta.level + "关 · " + meta.label) : (meta.label || ("第" + stage + "关")),
     total: String(Math.max(stage, 1)),
     correct: String(Math.max(stage, 0)),
     duration: String(duration)
@@ -2166,3 +2278,436 @@ function init() {
   if (/[?&]test=1/.test(location.search)) window.__WA = { battle, state, userDB, get currentUser(){ return currentUser; }, openUserModal, addUser, selectUser, deleteUser, recordArenaResult, answer, spawnUnit, deployUnit, maybeAiDeploy, UNIT_DEF, UNIT_KEYS, renderPanel, renderArmy, renderBarracks, thunderStrike, bgm, attackCastle, attackUnit, separateUnits, makeQuestion, newQuestion, inflQuestion, openRank, loadRank, submitArenaRank, realFormPool, selectedUnitLabel, renderUnits, goSetup, startBattle, endBattle };
 }
 init();
+
+/* ===================== VocabAIQ · AI 出题缓冲池 ===================== */
+(function(){
+  'use strict';
+  var CFG_KEY='vocabAIQ_cfg_v1';
+  var CACHE_KEY='vocabAIQ_cache_v1';
+  var PRESETS={
+    siliconflow:{label:'硅基流动 Qwen2.5-7B（免费 · 支持浏览器直连）',endpoint:'https://api.siliconflow.cn/v1/chat/completions',model:'Qwen/Qwen2.5-7B-Instruct'},
+    zhipu:{label:'智谱 GLM-4.7-Flash（免费 · 需代理）',endpoint:'https://open.bigmodel.cn/api/paas/v4/chat/completions',model:'glm-4.7-flash'},
+    qianfan:{label:'百度千帆 ERNIE-Speed（免费额度 · 支持直连）',endpoint:'https://qianfan.baidubce.com/v2/chat/completions',model:'ernie-speed-128k'},
+    mock:{label:'本地模拟（不需要 Key，先看效果）',endpoint:'mock://local',model:'mock'},
+    custom:{label:'自定义 OpenAI 兼容接口',endpoint:'',model:''}
+  };
+  var DEFAULTS={
+    enabled:false, provider:'siliconflow',
+    endpoint:PRESETS.siliconflow.endpoint, model:PRESETS.siliconflow.model, apiKey:'',
+    batch:12, maxPool:30, startAt:8, lowWater:5,
+    timeout:30000, maxUse:36, maxGen:45, aiRatio:0.4
+  };
+  function readJSON(key,fallback){
+    try{var v=JSON.parse(localStorage.getItem(key)||'null');return v==null?fallback:v;}catch(e){return fallback;}
+  }
+  function cleanKey(v){
+    v=String(v||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
+    v=v.replace(/^Bearer\s+/i,'').trim();
+    v=v.replace(/^["']+|["']+$/g,'').trim();
+    return v;
+  }
+  function writeJSON(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+  var cfg=Object.assign({},DEFAULTS,readJSON(CFG_KEY,{}));
+  cfg.apiKey=cleanKey(cfg.apiKey);
+  var cache=readJSON(CACHE_KEY,{});
+  var ctx=null, pool=[], used=0, generated=0, inflight=0, lastError='', retryAt=0, seq=0;
+  var usedWords={}, btn=null, modal=null, statusEl=null;
+
+  function saveCfg(){writeJSON(CFG_KEY,cfg); updateBtn();}
+  function cacheKey(it){return [it.app||'',it.en||'',it.type||'',String(it.answer||'').toLowerCase()].join('|');}
+  function cachePut(it,q){
+    cache[cacheKey(it)]={q:q,t:Date.now()};
+    var keys=Object.keys(cache);
+    if(keys.length>300){keys.sort(function(a,b){return (cache[a].t||0)-(cache[b].t||0);});keys.slice(0,keys.length-300).forEach(function(k){delete cache[k];});}
+    writeJSON(CACHE_KEY,cache);
+  }
+  function cacheGet(it){var x=cache[cacheKey(it)];return x&&x.q?x.q:null;}
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function lower(s){return String(s==null?'':s).trim().toLowerCase();}
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function validWord(w){return w&&w.en&&/^[a-zA-Z][a-zA-Z' -]*$/.test(String(w.en).trim());}
+
+  function normWords(words){
+    return (words||[]).filter(validWord).map(function(w){
+      var forms=(w.forms||[]).filter(function(f){return f&&f.word&&f.type;}).map(function(f){return {type:String(f.type),word:String(f.word)};});
+      var cloze=(w.cloze||[]).filter(function(c){return c&&c.sentence&&String(c.sentence).indexOf('___')>=0&&c.answer;}).map(function(c){return {sentence:String(c.sentence),answer:String(c.answer),base:String(c.base||w.en)};});
+      var pos=String(w.pos||'').trim().toLowerCase();
+      if(pos==='名词')pos='n';else if(pos==='动词')pos='v';else if(pos==='形容词')pos='adj';else if(pos==='副词')pos='adv';
+      return {en:String(w.en).trim(),cn:String(w.cn||''),pos:pos,forms:forms,cloze:cloze};
+    });
+  }
+  var AR_NO_PLURAL={superiority:1,inferiority:1,dignity:1,integrity:1,hospitality:1,creativity:1,productivity:1,intelligence:1,tolerance:1,violence:1,silence:1,loss:1,beauty:1,strength:1,wisdom:1,confidence:1,patience:1,courage:1,happiness:1,sadness:1,anger:1,love:1,friendship:1,wealth:1,health:1,fun:1,education:1,literature:1,poetry:1,art:1,housework:1,bread:1,milk:1,tea:1,coffee:1,sugar:1,salt:1,paper:1,glass:1,wood:1,iron:1,steel:1,cotton:1,wool:1,silk:1,oil:1,gas:1,air:1,oxygen:1,electricity:1,light:1,heat:1,time:1,space:1,work:1,success:1,failure:1,experience:1,march:1,access:1};
+  function arNoPlural(en){return !!AR_NO_PLURAL[String(en||'').toLowerCase()];}
+  function candidatesFor(it,type){
+    if(type==='plural') return it.pos==='n'&&!arNoPlural(it.en)&&it.forms.some(function(f){return f.type==='复数';});
+    if(type==='past'||type==='pp') return it.pos==='v'&&it.forms.some(function(f){return f.type===(type==='past'?'过去式':'过去分词');});
+    if(type==='deriv') return it.forms.some(function(f){return ['名词','动词','形容词','副词'].indexOf(f.type)>=0&&lower(f.word)!==lower(it.en);});
+    if(type==='cloze') return it.cloze.length>0;
+    return false;
+  }
+  function chooseItems(n){
+    if(!ctx||!ctx.words||!ctx.words.length) return [];
+    var types=ctx.types&&ctx.types.length?ctx.types:['plural','past','pp','deriv','cloze'];
+    var pairs=[];
+    ctx.words.forEach(function(w){
+      if(!w||usedWords[w.en]||ctx.exclude[lower(w.en)]) return;
+      types.forEach(function(t){ if(candidatesFor(w,t)) pairs.push([w,t]); });
+    });
+    pairs=shuffle(pairs);
+    var out=[];
+    for(var i=0;i<pairs.length&&out.length<n;i++){
+      var w=pairs[i][0], type=pairs[i][1];
+      if(usedWords[w.en]) continue;
+      var it={app:ctx.app,en:w.en,cn:w.cn,pos:w.pos,type:type};
+      if(type==='plural'||type==='past'||type==='pp'){
+        var want=type==='plural'?'复数':(type==='past'?'过去式':'过去分词');
+        var f=w.forms.filter(function(x){return x.type===want;})[0];
+        if(!f) continue;
+        it.answer=f.word; it.forms=w.forms.map(function(x){return x.word;});
+      }else if(type==='deriv'){
+        var ds=w.forms.filter(function(x){return ['名词','动词','形容词','副词'].indexOf(x.type)>=0&&lower(x.word)!==lower(w.en);});
+        if(!ds.length) continue;
+        var d=ds[Math.floor(Math.random()*ds.length)];
+        it.answer=d.word; it.formType=d.type; it.forms=w.forms.map(function(x){return x.word;});
+      }else if(type==='cloze'){
+        var c=w.cloze[Math.floor(Math.random()*w.cloze.length)];
+        if(!c) continue;
+        it.answer=c.answer; it.sentence=c.sentence; it.base=c.base; it.forms=w.forms.map(function(x){return x.word;});
+      }else continue;
+      usedWords[w.en]=1;
+      out.push(it);
+    }
+    return out;
+  }
+
+  function promptFor(items){
+    var rules=[
+      '你是高中英语出题老师。为下面每个 item 生成一道四选一题，必须严格按 item.type 出题。',
+      '硬性规则：',
+      '1) type=plural 只能考名词复数；type=past 只能考动词过去式；type=pp 只能考动词过去分词；type=deriv 按 formType 考词性转换；type=cloze 用给定句子，保留 ___。',
+      '2) 正确答案必须等于 item.answer，不得改拼写、不得换同义词。',
+      '3) 四个选项必须互不相同，且只有 item.answer 是正确答案。',
+      '4) 干扰项必须由题干单词本身变形而来（同词根、同词族），不能拿题库里的其他单词充数；要用常见拼写错误或错误词形，但不能放另一个也正确的形式。',
+      '5) 题干简洁，不超过 30 个英文单词；cloze 题必须保留原句和 ___。',
+      '6) 只输出 JSON 数组，不要 markdown，不要解释；必须使用英文半角冒号、逗号和引号，不能使用中文标点。',
+      '7) cloze 题的 sub、promptSub、hint 不得出现时态、语态、词性、单复数等提示，统一写“用所给单词的正确形式填空”，让学生自己判断。',
+      '8) 不要出中译英或英译中题，只按 item.type 出词形题。每项格式：',
+      '{"i":0,"type":"plural","word":"ability","stem":"ability 的复数形式是？","sub":"选出正确的复数形式","options":["abilities","abilitys","abilitis","abilityes"],"answer":"abilities","hint":"名词复数"}',
+      'items='+JSON.stringify(items)
+    ];
+    return rules.join('\n');
+  }
+
+  function mockOne(it,i){
+    var ans=String(it.answer), opts=[ans];
+    var base=String(it.en);
+    function add(v){v=String(v||'');if(v&&opts.map(lower).indexOf(lower(v))<0)opts.push(v);}
+    if(it.type==='cloze'){
+      var sent=String(it.sentence||'').replace(/___+/g,'___');
+      if(sent.indexOf('___')<0) sent=base+' ___';
+      ['is','are','was','were'].forEach(add);
+      return {i:i,type:'cloze',word:base,stem:sent,sub:'用正确形式填空',promptSub:'用所给单词的正确形式填空',base:it.base||base,options:shuffle(opts.slice(0,4)),answer:ans,hint:'语法填空'};
+    }
+    if(it.type==='plural'){add(base+'s');add(base+'es');add(base.replace(/y$/,'ies'));}
+    else if(it.type==='past'||it.type==='pp'){add(base+'ed');add(base+'d');add(base.replace(/y$/,'ied'));add(base+'ing');}
+    else {add(base+'ly');add(base+'ness');add(base+'ion');add(base+'ment');}
+    (it.forms||[]).forEach(add);
+    while(opts.length<4)add(base+['s','ed','ing','ly'][opts.length%4]);
+    var hints={plural:'名词复数',past:'动词过去式',pp:'动词过去分词',deriv:'词性转换',cloze:'语法填空'};
+    var subs={plural:'选出正确的复数形式',past:'选出正确的过去式',pp:'选出正确的过去分词',deriv:'选出同源的正确词形',cloze:'用正确形式填空'};
+    var stem=it.type==='deriv'?(base+' 的'+(it.formType||'正确词性')+'是？'):(base+' 的'+(it.type==='plural'?'复数形式':it.type==='past'?'过去式':it.type==='pp'?'过去分词':'正确形式')+'是？');
+    return {i:i,type:it.type,word:base,stem:stem,sub:subs[it.type]||'选出正确形式',options:shuffle(opts.slice(0,4)),answer:ans,hint:hints[it.type]||''};
+  }
+
+  function callModel(items){
+    if(!cfg.enabled) return Promise.reject(new Error('AI 出题未开启'));
+    if(!cfg.endpoint) return Promise.reject(new Error('未填写接口地址'));
+    if(cfg.endpoint.indexOf('mock://')===0){
+      return Promise.resolve({choices:[{message:{content:JSON.stringify(items.map(mockOne))}}]});
+    }
+    var apiKey=cleanKey(cfg.apiKey);
+    if(!apiKey) return Promise.reject(new Error('未填写 API Key'));
+    var ctrl=new AbortController();
+    var timer=setTimeout(function(){ctrl.abort();},Math.max(30000,Number(cfg.timeout)||30000));
+    return fetch(cfg.endpoint,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+      body:JSON.stringify({
+        model:cfg.model,
+        temperature:0.25,
+        max_tokens:3072,
+        messages:[
+          {role:'system',content:'你只输出合法 JSON 数组，不输出 markdown 或多余文字。'},
+          {role:'user',content:promptFor(items)}
+        ]
+      }),
+      signal:ctrl.signal
+    }).then(function(r){
+      clearTimeout(timer);
+      return r.text().then(function(txt){
+        if(!r.ok){
+          var msg='HTTP '+r.status+' '+txt.slice(0,160);
+          if(r.status===401||/30014|Token is invalid|invalid token/i.test(txt)) msg='API Key 无效或已过期（401）。请到硅基流动控制台重新生成，粘贴时不要带 Bearer、引号或空格。';
+          throw new Error(msg);
+        }
+        var data;try{data=JSON.parse(txt);}catch(e){throw new Error('接口返回不是 JSON');}
+        if(data.error) throw new Error(data.error.message||JSON.stringify(data.error));
+        var content=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+        if(!content) throw new Error('接口没有返回内容');
+        return {choices:[{message:{content:content}}]};
+      });
+    },function(err){clearTimeout(timer);throw err;});
+  }
+
+  function repairJSON(s){
+    s=String(s||'').replace(/^\uFEFF/,'').trim();
+    s=s.replace(/：/g,':').replace(/，/g,',');
+    s=s.replace(/,\s*([}\]])/g,'$1');
+    s=s.replace(/}\s*{/g,'},{').replace(/]\s*\[/g,'],[');
+    s=s.replace(/("(?:\\.|[^"\\])*")\s*(?="[A-Za-z0-9_-]+"\s*:)/g,'$1,');
+    return s;
+  }
+  function objectsIn(s){
+    var out=[],start=-1,depth=0,inStr=false,esc=false;
+    for(var i=0;i<s.length;i++){
+      var c=s.charAt(i);
+      if(inStr){
+        if(esc) esc=false;
+        else if(c==='\\') esc=true;
+        else if(c==='"') inStr=false;
+      }else{
+        if(c==='"') inStr=true;
+        else if(c==='{'){if(depth===0)start=i;depth++;}
+        else if(c==='}'){depth--;if(depth===0&&start>=0){out.push(s.slice(start,i+1));start=-1;}}
+      }
+    }
+    return out;
+  }
+  function parseArray(txt){
+    if(Array.isArray(txt)) return txt;
+    var s=String(txt||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+    var a=s.indexOf('['),b=s.lastIndexOf(']');
+    var body=(a>=0&&b>a)?s.slice(a,b+1):s;
+    var lastErr=null;
+    var variants=[body,repairJSON(body)];
+    for(var i=0;i<variants.length;i++){
+      try{var v=JSON.parse(variants[i]);if(Array.isArray(v))return v;if(v&&typeof v==='object')return [v];}catch(e){lastErr=e;}
+    }
+    var objs=objectsIn(repairJSON(body));
+    if(objs.length){
+      var arr=[];
+      for(var j=0;j<objs.length;j++){
+        try{var o=JSON.parse(repairJSON(objs[j]));if(o&&typeof o==='object')arr.push(o);}catch(e){lastErr=e;}
+      }
+      if(arr.length) return arr;
+    }
+    throw new Error('模型返回的 JSON 不合法：'+(lastErr&&lastErr.message||'无法解析'));
+  }
+  function aiOptions(it,aiOpts){
+    var ans=String(it.answer||'').trim();
+    var base=String(it.base||it.en||'').trim();
+    var out=[],real=[],fake=[];
+    function add(list,v){
+      v=String(v==null?'':v).trim();
+      if(!v||!/^[A-Za-z][A-Za-z' -]*$/.test(v)) return;
+      for(var i=0;i<list.length;i++){if(lower(list[i])===lower(v))return;}
+      list.push(v);
+    }
+    if(!ans) return out;
+    out.push(ans);
+    // 先用词库里真实存在的同源词形，保证选项不是生造词。
+    (it.forms||[]).forEach(function(v){add(real,v);});
+    add(real,base);
+    if(it.type==='plural'){
+      add(real,base+'s');
+      add(fake,base+'es');add(fake,base+'ies');
+      if(/[^aeiou]y$/i.test(base))add(fake,base.slice(0,-1)+'ies');
+      if(/(s|x|z|ch|sh)$/i.test(base))add(fake,base+'es');
+      if(/[^aeiou][aeiou][^aeiou]$/i.test(base)){var c1=base.slice(-1);add(fake,base+c1+'s');add(fake,base+c1+'es');}
+    }else if(it.type==='past'||it.type==='pp'||it.type==='cloze'){
+      add(real,base+'s');
+      add(fake,base+'ing');add(fake,base+'ed');add(fake,base+'d');
+      if(/[^aeiou]y$/i.test(base))add(fake,base.slice(0,-1)+'ied');
+      if(/e$/i.test(base))add(fake,base.slice(0,-1)+'ing');
+      if(/[^aeiou][aeiou][^aeiou]$/i.test(base)){var c2=base.slice(-1);add(fake,base+c2+'ed');}
+    }else if(it.type==='deriv'){
+      ['er','or','ion','ment','ness','ly','ed','ing','ive','al','ity'].forEach(function(s){add(fake,base+s);});
+    }
+    real=shuffle(real);fake=shuffle(fake);
+    var pool=real.concat(fake);
+    for(var i=0;i<pool.length&&out.length<4;i++)add(out,pool[i]);
+    (aiOpts||[]).forEach(function(v){if(out.length<4)add(out,v);});
+    return out;
+  }
+
+  function validate(q,it){
+    if(!q||typeof q!=='object') return null;
+    if(String(q.type||'')!==it.type) return null;
+    if(it.type==='plural'&&arNoPlural(it.en)) return null;
+    var opts=(q.options||[]).map(function(x){return String(x==null?'':x).trim();}).filter(Boolean);
+    var ans=String(it.answer||'').trim();
+    if(!ans) return null;
+    var finalOpts=aiOptions(it,opts);
+    if(finalOpts.length!==4) return null;
+    var stem=String(q.stem||'').trim();
+    if(!stem||stem.length>220) return null;
+    if(it.type==='cloze'&&stem.indexOf('___')<0) return null;
+    if(it.type==='cloze'&&/过去式|过去分词|现在分词|复数形式|名词形式|动词形式|形容词形式|副词形式|词性转换/.test(stem)) return null;
+    if(it.type!=='cloze'&&!/[a-zA-Z]/.test(stem)) return null;
+    if(it.type!=='cloze'&&finalOpts.some(function(x){return /[\u4e00-\u9fa5]/.test(x);})) return null;
+    var sub=String(q.sub||q.hint||'').slice(0,80);
+    var promptSub=String(q.promptSub||'').slice(0,80);
+    var hint=String(q.hint||'').slice(0,40);
+    if(it.type==='cloze'){sub='用所给单词的正确形式填空';promptSub=sub;hint='';}
+    return {
+      i:Number(q.i)||0,type:it.type,word:it.en,stem:stem,
+      sub:sub,promptSub:promptSub,
+      base:String(q.base||it.base||it.en),
+      options:finalOpts,answer:ans,hint:hint,
+      explanation:String(q.explanation||'').slice(0,200),
+      source:'ai'
+    };
+  }
+
+  function prefetch(){
+    if(!cfg.enabled||!ctx) return;
+    if(Date.now()<retryAt) return;
+    if(inflight>=2||pool.length>=cfg.maxPool||used>=cfg.maxUse||generated>=cfg.maxGen) return;
+    var need=Math.min(Number(cfg.batch)||12,cfg.maxPool-pool.length,cfg.maxGen-generated);
+    if(need<=0) return;
+    var items=chooseItems(need);
+    if(!items.length){lastError='当前范围没有可出 AI 题的词条';updateBtn();return;}
+    inflight++;generated+=items.length;lastError='';updateBtn();
+    callModel(items).then(function(data){
+      var content=data.choices[0].message.content;
+      var arr=parseArray(content);
+      var ok=0;
+      arr.forEach(function(q,idx){
+        var it=items[Number(q&&q.i!=null?q.i:idx)]||items[idx];
+        if(!it) return;
+        var v=validate(q,it);
+        if(!v) return;
+        if(used+pool.length>=cfg.maxUse) return;
+        cachePut(it,v);
+        if(!pool.some(function(x){return x.type===v.type&&x.word===v.word&&lower(x.answer)===lower(v.answer);}))pool.push(v);
+        ok++;
+      });
+      if(!ok&&arr.length) lastError='AI 题校验未通过';
+      else if(ok<items.length) lastError='部分题被校验拦截';
+      retryAt=0;
+    }).catch(function(err){
+      lastError=(err&&err.name==='AbortError')?'AI 请求超时':(err&&err.message||'AI 请求失败');
+      retryAt=Date.now()+(/401|403/.test(lastError)?300000:15000);
+    }).then(function(){
+      inflight--;updateBtn();
+      if(cfg.enabled&&pool.length<cfg.lowWater) setTimeout(prefetch,800);
+    });
+  }
+
+  function start(opts){
+    ctx={app:opts&&opts.app||'app',words:normWords(opts&&opts.words||[]),types:(opts&&opts.types)||['plural','past','pp','deriv','cloze'],exclude:{}};
+    (opts&&opts.exclude||[]).forEach(function(x){ctx.exclude[lower(x)]=1;});
+    pool=[];used=0;generated=0;inflight=0;usedWords={};lastError='';retryAt=0;updateBtn();
+    // 先用上次校验过的缓存题
+    if(cfg.enabled){
+      var seeds=chooseItems(Math.min(cfg.startAt||8,cfg.maxPool||30));
+      seeds.forEach(function(it){
+        var q=cacheGet(it);var v=q&&validate(q,it);
+        if(v&&!pool.some(function(x){return x.type===v.type&&x.word===v.word&&lower(x.answer)===lower(v.answer);}))pool.push(v);
+      });
+      usedWords={};
+      updateBtn();
+      setTimeout(prefetch,120);
+    }
+  }
+  function shouldUse(){return !!(cfg.enabled&&pool.length>=(Number(cfg.startAt)||8)&&used<(Number(cfg.maxUse)||36));}
+  function take(type){
+    if(!pool.length){prefetch();return null;}
+    var idx=-1;
+    for(var i=0;i<pool.length;i++){if(!type||pool[i].type===type){idx=i;break;}}
+    if(idx<0){prefetch();return null;}
+    var q=pool.splice(idx,1)[0];used++;updateBtn();
+    if(pool.length<=(Number(cfg.lowWater)||5))prefetch();
+    return q;
+  }
+  function takeAny(){return take(null);}
+
+  function updateBtn(){
+    if(!btn) return;
+    var n=pool.length;
+    btn.textContent=cfg.enabled?('⚡ AI 出题 · '+n):'⚡ AI 出题';
+    btn.classList.toggle('on',!!cfg.enabled);
+    btn.title=cfg.enabled?('已就绪 '+n+' 道 · 已用 '+used+(lastError?' · '+lastError:'')):'点击配置 AI 出题';
+    if(statusEl) statusEl.textContent=(cfg.enabled?'已开启':'未开启')+' · 池 '+n+' · 已用 '+used+'/'+cfg.maxUse+(lastError?' · '+lastError:'');
+  }
+
+  function injectUI(){
+    var style=document.createElement('style');
+    style.textContent='#vaiqBtn{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:8px;border:2px solid rgba(255,255,255,.38);background:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 46%,#db2777 100%);color:#fff;border-radius:18px;padding:16px 24px;font:800 17px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;letter-spacing:.4px;box-shadow:0 0 0 6px rgba(167,139,250,.16),0 14px 38px rgba(124,58,237,.55),0 0 28px rgba(219,39,119,.35);cursor:pointer;backdrop-filter:blur(10px);text-shadow:0 1px 2px rgba(0,0,0,.25);animation:vaiqPulse 2.2s ease-in-out infinite;transform-origin:right bottom}#vaiqBtn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 0 8px rgba(167,139,250,.2),0 18px 46px rgba(124,58,237,.65),0 0 34px rgba(219,39,119,.45)}#vaiqBtn:active{transform:scale(.97)}#vaiqBtn:not(.on)::after{content:"NEW";font-size:9px;line-height:1;background:#fff;color:#7c3aed;border-radius:999px;padding:4px 6px;margin-left:2px;text-shadow:none}#vaiqBtn.on{border-color:rgba(255,255,255,.75);background:linear-gradient(135deg,#7c3aed,#4c1d95)}@keyframes vaiqPulse{0%,100%{box-shadow:0 0 0 6px rgba(167,139,250,.16),0 14px 38px rgba(124,58,237,.55),0 0 28px rgba(219,39,119,.35)}50%{box-shadow:0 0 0 11px rgba(167,139,250,.07),0 16px 44px rgba(124,58,237,.68),0 0 38px rgba(219,39,119,.5)}}@media (max-width:480px){#vaiqBtn{right:12px;bottom:calc(84px + env(safe-area-inset-bottom));padding:14px 18px;font-size:16px}}#vaiqMask{position:fixed;inset:0;z-index:10000;background:rgba(5,3,12,.72);display:none;align-items:center;justify-content:center;padding:16px}#vaiqMask.show{display:flex}#vaiqCard{width:min(560px,96vw);max-height:90vh;overflow:auto;background:#171027;border:1px solid rgba(196,181,253,.22);border-radius:18px;padding:18px;color:#f5f3ff;font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;box-shadow:0 24px 80px rgba(0,0,0,.6)}#vaiqCard h3{margin:0 0 4px;font-size:18px}#vaiqCard p{margin:0 0 12px;color:#b9acd3;font-size:12px}#vaiqCard label{display:block;margin:10px 0 4px;color:#c4b5fd;font-size:12px}#vaiqCard input,#vaiqCard select{width:100%;box-sizing:border-box;background:#0f0a1c;border:1px solid rgba(196,181,253,.25);border-radius:9px;color:#fff;padding:9px 10px;font-size:13px;outline:none}#vaiqCard input:focus,#vaiqCard select:focus{border-color:#a78bfa}#vaiqRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#vaiqRow button{flex:1;min-width:100px;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}#vaiqSave{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff}#vaiqTest{background:#2a1b45;color:#ddd6fe;border:1px solid rgba(167,139,250,.35)!important}#vaiqClose{background:transparent;color:#a99cc4;border:1px solid rgba(196,181,253,.18)!important}#vaiqStatus{min-height:18px;margin-top:10px;color:#c4b5fd;font-size:12px}#vaiqNote{margin-top:10px;padding:9px 10px;border-radius:9px;background:rgba(124,58,237,.12);color:#c4b5fd;font-size:11px;line-height:1.55}';
+    document.head.appendChild(style);
+    btn=document.createElement('button');btn.id='vaiqBtn';btn.type='button';btn.textContent='⚡ AI 出题';btn.setAttribute('aria-label','打开 AI 出题设置');btn.onclick=open;document.body.appendChild(btn);
+    modal=document.createElement('div');modal.id='vaiqMask';modal.innerHTML='<div id="vaiqCard"><h3>AI 出题设置</h3><p>只把词条和答案发给模型，题先校验再进池；不合格自动丢弃，本地题库永远兜底。</p>'
+      +'<label>服务商</label><select id="vaiqProvider">'+Object.keys(PRESETS).map(function(k){return '<option value="'+k+'">'+esc(PRESETS[k].label)+'</option>';}).join('')+'</select>'
+      +'<label><input type="checkbox" id="vaiqEnabled" style="width:auto;margin-right:6px">开启 AI 出题</label>'
+      +'<label>接口地址（OpenAI 兼容 /chat/completions）</label><input id="vaiqEndpoint" placeholder="https://...">'
+      +'<label>模型 ID</label><input id="vaiqModel" placeholder="glm-4.7-flash">'
+      +'<label>API Key（只存本机浏览器）</label><input id="vaiqKey" type="password" placeholder="粘贴自己的 Key">'
+      +'<label>每批题数 / 池上限 / 开始混入</label><div style="display:flex;gap:8px"><input id="vaiqBatch" type="number" min="4" max="30"><input id="vaiqMax" type="number" min="8" max="80"><input id="vaiqStart" type="number" min="2" max="30"></div>'
+      +'<div id="vaiqStatus"></div><div id="vaiqNote">推荐先用硅基流动 Qwen2.5-7B（免费、支持浏览器直连）；智谱 GLM-4.7-Flash 也免费，但浏览器直连会被 CORS 拦，需要把接口地址换成自己的代理（如 Cloudflare Worker）。想先看效果可选「本地模拟」。免费额度和限流会变，以控制台为准；Key 不要写进公开代码。</div>'
+      +'<div id="vaiqRow"><button id="vaiqSave">保存</button><button id="vaiqTest">测试连接</button><button id="vaiqClose">关闭</button></div></div>';
+    document.body.appendChild(modal);
+    statusEl=document.getElementById('vaiqStatus');
+    modal.addEventListener('click',function(e){if(e.target===modal)close();});
+    document.getElementById('vaiqClose').onclick=close;
+    document.getElementById('vaiqProvider').onchange=function(){
+      var p=PRESETS[this.value];if(!p)return;
+      document.getElementById('vaiqEndpoint').value=p.endpoint;
+      document.getElementById('vaiqModel').value=p.model;
+    };
+    document.getElementById('vaiqSave').onclick=function(){
+      cfg.provider=document.getElementById('vaiqProvider').value;
+      cfg.enabled=document.getElementById('vaiqEnabled').checked;
+      cfg.endpoint=document.getElementById('vaiqEndpoint').value.trim();
+      cfg.model=document.getElementById('vaiqModel').value.trim();
+      cfg.apiKey=cleanKey(document.getElementById('vaiqKey').value);
+      cfg.batch=Math.max(4,Math.min(30,Number(document.getElementById('vaiqBatch').value)||12));
+      cfg.maxPool=Math.max(8,Math.min(80,Number(document.getElementById('vaiqMax').value)||30));
+      cfg.startAt=Math.max(2,Math.min(30,Number(document.getElementById('vaiqStart').value)||8));
+      saveCfg();close();
+    };
+    document.getElementById('vaiqTest').onclick=function(){
+      var old=cfg.enabled,oldEndpoint=cfg.endpoint,oldKey=cfg.apiKey,oldModel=cfg.model;
+      cfg.enabled=true;cfg.endpoint=document.getElementById('vaiqEndpoint').value.trim();cfg.apiKey=cleanKey(document.getElementById('vaiqKey').value);cfg.model=document.getElementById('vaiqModel').value.trim();
+      statusEl.textContent='测试中…';
+      callModel([{app:'test',en:'ability',cn:'能力',pos:'n',type:'plural',answer:'abilities',forms:['ability','abilities']}]).then(function(d){
+        var arr=parseArray(d.choices[0].message.content);statusEl.textContent='连接成功，返回 '+(arr.length||0)+' 题';
+      }).catch(function(e){statusEl.textContent='失败：'+(e&&e.message||e);}).then(function(){cfg.enabled=old;cfg.endpoint=oldEndpoint;cfg.apiKey=oldKey;cfg.model=oldModel;});
+    };
+    updateBtn();
+  }
+
+  function open(){
+    if(!modal)return;
+    document.getElementById('vaiqProvider').value=cfg.provider||'zhipu';
+    document.getElementById('vaiqEnabled').checked=!!cfg.enabled;
+    document.getElementById('vaiqEndpoint').value=cfg.endpoint||'';
+    document.getElementById('vaiqModel').value=cfg.model||'';
+    document.getElementById('vaiqKey').value=cfg.apiKey||'';
+    document.getElementById('vaiqBatch').value=cfg.batch;
+    document.getElementById('vaiqMax').value=cfg.maxPool;
+    document.getElementById('vaiqStart').value=cfg.startAt;
+    updateBtn();modal.classList.add('show');
+  }
+  function close(){if(modal)modal.classList.remove('show');}
+
+  window.VocabAIQ={
+    start:start,prefetch:prefetch,shouldUse:shouldUse,take:take,takeAny:takeAny,
+    ratio:function(){return Number(cfg.aiRatio)||0.4;},
+    status:function(){return {enabled:cfg.enabled,pool:pool.length,used:used,generated:generated,error:lastError,config:cfg};},
+    open:open,close:close,
+    setConfig:function(k,v){cfg[k]=v;saveCfg();}
+  };
+  if(document.body) injectUI(); else document.addEventListener('DOMContentLoaded',injectUI);
+})();
