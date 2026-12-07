@@ -1,0 +1,32 @@
+name: Sync menu build
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-menu-build.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch local build and commit
+        env:
+          GAME_URL: "https://dataloom-umajvslz.feishucdn.com/5576061794/bucket_aadlcpq4az2as/1883911155419252.html?sign=1796641299-33cd17f44d-b4e4eca797dd4dd181619d1d26398113-d54f049a844a8a71925915f57bbb57c2"
+          JS_URL: "https://dataloom-umajvslz.feishucdn.com/5576061794/bucket_aadlcpq4az2as/1883911149949130.js?sign=1796641296-f1aa1d0874-b4e4eca797dd4dd181619d1d26398113-eb99f748910eabf37944a69a48d595c0"
+          CSS_URL: "https://dataloom-umajvslz.feishucdn.com/5576061794/bucket_aadlcpq4az2as/1883911149124809.css?sign=1796641297-406eff68f1-b4e4eca797dd4dd181619d1d26398113-0e0e2bb4dcb663ddf2fe2503f17a99f7"
+          TPL_URL: "https://dataloom-umajvslz.feishucdn.com/5576061794/bucket_aadlcpq4az2as/1883911150597178.html?sign=1796641297-03f08ccea0-b4e4eca797dd4dd181619d1d26398113-e8c398de473269686caf28ee1db98e90"
+          ASSET_URL: "https://dataloom-umajvslz.feishucdn.com/5576061794/bucket_aadlcpq4az2as/1883911158478139.html?sign=1796641298-59751609c1-b4e4eca797dd4dd181619d1d26398113-dc426a2c353a7ced38dd030a9f5dd7d9"
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 "$GAME_URL" -o "dist/单词竞技场_WORD_ARENA.html"
+          curl -L --fail --retry 3 "$JS_URL" -o src/game.js
+          curl -L --fail --retry 3 "$CSS_URL" -o src/style.css
+          curl -L --fail --retry 3 "$TPL_URL" -o templates/template.html
+          curl -L --fail --retry 3 "$ASSET_URL" -o assets/word-arena.template.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/game.js src/style.css templates/template.html assets/word-arena.template.html "dist/单词竞技场_WORD_ARENA.html"
+          git rm .github/workflows/sync-menu-build.yml
+          git commit -m "feat: add in-battle pause menu (resume / restart / home)"
+          git push
