@@ -270,7 +270,7 @@ body.page-leaving #app{opacity:0;pointer-events:none}
 .qstem .mask{font-family:"Courier New",monospace;letter-spacing:.08em}
 .qstem .mask b{color:#e11d48}
 .qopts{position:relative;z-index:2;flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,clamp(58px,9vh,78px));align-content:center;gap:7px;margin-top:8px;min-height:0}
-.opt{position:relative;display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:8px;border:2px solid #b98a3a;
+.opt{position:relative;display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:8px;border:2px solid #b98a3a;touch-action:manipulation;
   background:linear-gradient(#fffaf0,#f3e4c4);color:#3a2208;font-weight:800;font-size:clamp(12px,1.15vw,16px);text-align:left;
   box-shadow:0 2px 0 #8a5a1a,inset 0 1px 0 #fff;transition:transform .12s,filter .12s,box-shadow .12s;min-height:0;line-height:1.25}
 .opt .k{flex:0 0 20px;height:20px;border-radius:50%;background:#3b1d6e;color:#ffe9a8;display:grid;place-items:center;font:900 10px/1 monospace;border:1px solid #f3cf7a}
@@ -4429,6 +4429,19 @@ function stopCombat() {
   battle.projectiles = [];
 }
 
+function bindTap(el, fn) {
+  let lastPointer = 0;
+  el.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    lastPointer = performance.now();
+    e.preventDefault();
+    fn(e);
+  });
+  el.addEventListener("click", (e) => {
+    if (performance.now() - lastPointer < 700) return;
+    fn(e);
+  });
+}
 function renderPanel(side) {
   const q = battle.q[side]; if (!q) return;
   const n = side + 1;
@@ -4458,7 +4471,7 @@ function renderPanel(side) {
       const b = document.createElement("button");
       b.className = "opt"; b.type = "button";
       b.innerHTML = `<span class="k">${String.fromCharCode(65 + idx)}</span><span class="txt">${esc(text)}</span>`;
-      b.addEventListener("click", () => answer(side, idx));
+      bindTap(b, () => answer(side, idx));
       box.appendChild(b);
     });
     if (side === 1 && state.mode === "solo") $$(".opt", box).forEach(b => b.disabled = true);

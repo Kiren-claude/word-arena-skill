@@ -1740,6 +1740,19 @@ function stopCombat() {
   battle.projectiles = [];
 }
 
+function bindTap(el, fn) {
+  let lastPointer = 0;
+  el.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    lastPointer = performance.now();
+    e.preventDefault();
+    fn(e);
+  });
+  el.addEventListener("click", (e) => {
+    if (performance.now() - lastPointer < 700) return;
+    fn(e);
+  });
+}
 function renderPanel(side) {
   const q = battle.q[side]; if (!q) return;
   const n = side + 1;
@@ -1769,7 +1782,7 @@ function renderPanel(side) {
       const b = document.createElement("button");
       b.className = "opt"; b.type = "button";
       b.innerHTML = `<span class="k">${String.fromCharCode(65 + idx)}</span><span class="txt">${esc(text)}</span>`;
-      b.addEventListener("click", () => answer(side, idx));
+      bindTap(b, () => answer(side, idx));
       box.appendChild(b);
     });
     if (side === 1 && state.mode === "solo") $$(".opt", box).forEach(b => b.disabled = true);
