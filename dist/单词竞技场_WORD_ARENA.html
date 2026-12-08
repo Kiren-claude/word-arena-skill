@@ -2355,7 +2355,7 @@ body.page-leaving #app{opacity:0;pointer-events:none}
               </div>
               <div class="troop-row">
                 <span class="troop-ico a" style="--team:#15803d;--team2:#bbf7d0;background:linear-gradient(145deg,#f0fdf4,#bbf7d0)"><svg viewBox="0 0 100 100"><use href="#unitArcher"/></svg></span>
-                <div class="troop-body"><div class="troop-head"><b>弓手</b></div><span class="troop-stats">HP 55 · 攻击 24 · <i>输出</i></span></div><em class="troop-cost">60 金</em>
+                <div class="troop-body"><div class="troop-head"><b>弓手</b></div><span class="troop-stats">HP 55 · 攻击 22 · <i>输出</i></span></div><em class="troop-cost">60 金</em>
               </div>
               <div class="troop-row">
                 <span class="troop-ico b" style="--team:#0891b2;--team2:#155e75;background:linear-gradient(145deg,#ecfeff,#a5f3fc)"><svg viewBox="0 0 100 100"><use href="#unitFrost"/></svg></span>
@@ -3684,9 +3684,9 @@ const UNIT_DEF = {
   guardian: { name: "盾卫", short: "盾", sym: "unitGuardian", role: "melee", cost: 75, hp: 320, atk: 6, range: 4.7, speed: 4.0, cd: 1.1, castleRange: 4.6, aura: 9, auraReduce: 0.15, fx: "aura", fxLabel: "15% 前排减伤光环" },
   berserker: { name: "狂战士", short: "狂", sym: "unitBerserker", role: "melee", cost: 120, hp: 180, atk: 24, range: 4.9, speed: 5.8, cd: 0.9, castleRange: 4.8, lifestealHeal: 5, lifestealChance: 0.6, enrage: 0.25, fx: "lifesteal", fxLabel: "60% 概率吸血 · 残血狂暴" },
   // 远程：血少、伤害高，贵的有减速 / 灼烧
-  archer: { name: "弓手", short: "弓", sym: "unitArcher", role: "ranged", cost: 60, hp: 55, atk: 24, range: 13, speed: 4.4, cd: 1.0, castleRange: 10.5, projectile: "arrow", fx: "none", fxLabel: "单体高伤" },
+  archer: { name: "弓手", short: "弓", sym: "unitArcher", role: "ranged", cost: 60, hp: 55, atk: 22, range: 13, speed: 4.4, cd: 1.0, castleRange: 10.5, projectile: "arrow", fx: "none", fxLabel: "单体高伤" },
   frost: { name: "冰法师", short: "冰", sym: "unitFrost", role: "ranged", cost: 120, hp: 80, atk: 30, range: 14.5, speed: 3.3, cd: 1.0, castleRange: 11, projectile: "orb", slow: 0.30, slowTime: 0.9, fx: "slow", fxLabel: "命中减速 30%" },
-  pyro: { name: "火法师", short: "火", sym: "unitPyro", role: "ranged", cost: 150, hp: 80, atk: 40, range: 16, speed: 3.0, cd: 1.0, castleRange: 13.5, projectile: "orb", splash: 4, burn: 6, burnTime: 3, fx: "burn", fxLabel: "灼烧 · 溅射" }
+  pyro: { name: "火法师", short: "火", sym: "unitPyro", role: "ranged", cost: 150, hp: 80, atk: 40, range: 16, speed: 3.0, cd: 1.2, castleRange: 13.5, projectile: "orb", splash: 3, burn: 5, burnTime: 3, fx: "burn", fxLabel: "灼烧 · 溅射" }
 };
 const UNIT_KEYS = ["swordsman", "guardian", "berserker", "archer", "frost", "pyro"];
 const GOLD_BASE = 45, GOLD_STEP = 5, GOLD_MAX_BONUS = 30;
@@ -4998,7 +4998,7 @@ function openRules() {
   openModal(`<h2>玩法说明</h2><p class="m-sub">课堂横屏 · 双人同屏 / 学生 VS AI</p><div class="rules">
     <p><b>目标</b>：答对单词题赚金币，再花金币从下方兵营点兵；小兵先与敌方小兵交战，清空对方小兵后才推进攻城。先把对方城堡血量打到 0，或时间结束时血量/得分领先即获胜。</p>
     <p><b>金币</b>：答对一题获得 45 金币，连击每高 1 多 5 金币（最高 +30）。答错按连续错误次数扣 10/15/20/25/30 金币，罚金直接转给对方；连错递增、封顶 30，答对后重置。金币可以为负，负数时无法出兵。</p>
-    <p><b>六兵种</b>：近战是剑士（40）、盾卫（75，9 格光环对前排减伤 15%）、狂战士（120，180 HP，60% 概率吸血 5 点，血量低于 40% 时攻击 +25%）；远程是弓手（60，13 格单体高伤）、冰法师（120，80 HP，命中减速 30%，持续 0.9 秒）、火法师（150，80 HP，溅射 4 格并灼烧 3 秒）。近战血厚伤害低，远程血少伤害高；冰法师只降低移速和攻速，不会定身。</p>
+    <p><b>六兵种</b>：近战是剑士（40）、盾卫（75，9 格光环对前排减伤 15%）、狂战士（120，180 HP，60% 概率吸血 5 点，血量低于 40% 时攻击 +25%）；远程是弓手（60，13 格单体高伤）、冰法师（120，80 HP，命中减速 30%，持续 0.9 秒）、火法师（150，80 HP，溅射 3 格并灼烧 3 秒）。近战血厚伤害低，远程血少伤害高；冰法师只降低移速和攻速，不会定身。</p>
     <p><b>站位</b>：大草坪不设固定路线，小兵会在草坪上自由走位；近战自动贴近敌方阵线、聚成一团，远程自动留在己方近战队伍后方输出，不再分三条路线。</p>
     <p><b>题型</b>：本地只出英译中、中译英；词性转换、名词复数、动词过去式、过去分词、语法填空由 AI 出题，未连接 AI 时不出这些题型，全部四选一。可在设置页勾选想练的题型，不出现默写、拼写或字母填空。</p>
     <p><b>操作</b>：点选 A/B/C/D 四个选项；双人模式两边可同时作答；点兵营卡片花金币出兵。</p>
