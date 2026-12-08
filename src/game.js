@@ -2758,15 +2758,89 @@ init();
     var n=pool.length;
     btn.textContent=cfg.enabled?('⚡ AI 出题 · '+n):'⚡ AI 出题';
     btn.classList.toggle('on',!!cfg.enabled);
-    btn.title=cfg.enabled?('已就绪 '+n+' 道 · 已用 '+used+(lastError?' · '+lastError:'')):'点击配置 AI 出题';
+    btn.title=(cfg.enabled?('已就绪 '+n+' 道 · 已用 '+used+(lastError?' · '+lastError:'')):'点击配置 AI 出题')+' · 长按拖动';
     if(statusEl) statusEl.textContent=(cfg.enabled?'已开启':'未开启')+' · 池 '+n+' · 已用 '+used+'/'+cfg.maxUse+(lastError?' · '+lastError:'');
   }
 
-  function injectUI(){
+  
+  /* KIREN_AIQ_DRAG: 长按 420ms 后可拖动，位置记忆在本机 */
+  function enableVaiqDrag(el){
+    var KEY='vaiqBtnPosV1', LONG=420, TOL=8;
+    var timer=null, dragging=false, suppress=false, pid=null;
+    var startX=0, startY=0, baseX=0, baseY=0;
+    function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+    function applyPos(x,y){
+      var r=el.getBoundingClientRect();
+      var maxX=Math.max(8,window.innerWidth-r.width-8);
+      var maxY=Math.max(8,window.innerHeight-r.height-8);
+      el.style.left=clamp(x,8,maxX)+'px';
+      el.style.top=clamp(y,8,maxY)+'px';
+      el.style.right='auto';
+      el.style.bottom='auto';
+    }
+    function savePos(){
+      try{localStorage.setItem(KEY,JSON.stringify({x:el.offsetLeft,y:el.offsetTop}));}catch(e){}
+    }
+    function restore(){
+      try{
+        var p=JSON.parse(localStorage.getItem(KEY)||'null');
+        if(p&&isFinite(p.x)&&isFinite(p.y)) applyPos(Number(p.x),Number(p.y));
+      }catch(e){}
+    }
+    function clearTimer(){if(timer){clearTimeout(timer);timer=null;}}
+    el.addEventListener('pointerdown',function(e){
+      if(e.button!==undefined&&e.button!==0) return;
+      pid=e.pointerId; startX=e.clientX; startY=e.clientY;
+      try{el.setPointerCapture(pid);}catch(_){}
+      clearTimer();
+      timer=setTimeout(function(){
+        timer=null; dragging=true;
+        baseX=el.offsetLeft; baseY=el.offsetTop;
+        el.classList.add('vaiq-dragging');
+        applyPos(baseX,baseY);
+      },LONG);
+    });
+    el.addEventListener('pointermove',function(e){
+      if(pid!==null&&e.pointerId!==pid) return;
+      var dx=e.clientX-startX, dy=e.clientY-startY;
+      if(!dragging){
+        if(Math.sqrt(dx*dx+dy*dy)>TOL) clearTimer();
+        return;
+      }
+      e.preventDefault();
+      applyPos(baseX+dx,baseY+dy);
+    });
+    function end(e){
+      clearTimer();
+      if(dragging){
+        dragging=false; el.classList.remove('vaiq-dragging');
+        savePos(); suppress=true;
+        setTimeout(function(){suppress=false;},450);
+      }
+      if(pid!==null){try{el.releasePointerCapture(pid);}catch(_){} pid=null;}
+    }
+    el.addEventListener('pointerup',end);
+    el.addEventListener('pointercancel',end);
+    el.addEventListener('contextmenu',function(e){e.preventDefault();});
+    el.addEventListener('click',function(e){
+      if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false;}
+    },true);
+    window.addEventListener('resize',function(){
+      if(el.style.left){applyPos(el.offsetLeft,el.offsetTop);}
+    });
+    if(window.ResizeObserver){
+      try{new ResizeObserver(function(){if(el.style.left){applyPos(el.offsetLeft,el.offsetTop);}}).observe(el);}catch(e){}
+    }
+    requestAnimationFrame(restore);
+  }
+
+function injectUI(){
     var style=document.createElement('style');
     style.textContent='#vaiqBtn{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:8px;border:2px solid rgba(255,255,255,.38);background:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 46%,#db2777 100%);color:#fff;border-radius:18px;padding:16px 24px;font:800 17px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;letter-spacing:.4px;box-shadow:0 0 0 6px rgba(167,139,250,.16),0 14px 38px rgba(124,58,237,.55),0 0 28px rgba(219,39,119,.35);cursor:pointer;backdrop-filter:blur(10px);text-shadow:0 1px 2px rgba(0,0,0,.25);animation:vaiqPulse 2.2s ease-in-out infinite;transform-origin:right bottom}#vaiqBtn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 0 8px rgba(167,139,250,.2),0 18px 46px rgba(124,58,237,.65),0 0 34px rgba(219,39,119,.45)}#vaiqBtn:active{transform:scale(.97)}#vaiqBtn:not(.on)::after{content:"NEW";font-size:9px;line-height:1;background:#fff;color:#7c3aed;border-radius:999px;padding:4px 6px;margin-left:2px;text-shadow:none}#vaiqBtn.on{border-color:rgba(255,255,255,.75);background:linear-gradient(135deg,#7c3aed,#4c1d95)}@keyframes vaiqPulse{0%,100%{box-shadow:0 0 0 6px rgba(167,139,250,.16),0 14px 38px rgba(124,58,237,.55),0 0 28px rgba(219,39,119,.35)}50%{box-shadow:0 0 0 11px rgba(167,139,250,.07),0 16px 44px rgba(124,58,237,.68),0 0 38px rgba(219,39,119,.5)}}@media (max-width:480px){#vaiqBtn{right:12px;bottom:calc(84px + env(safe-area-inset-bottom));padding:14px 18px;font-size:16px}}#vaiqMask{position:fixed;inset:0;z-index:10000;background:rgba(5,3,12,.72);display:none;align-items:center;justify-content:center;padding:16px}#vaiqMask.show{display:flex}#vaiqCard{width:min(560px,96vw);max-height:90vh;overflow:auto;background:#171027;border:1px solid rgba(196,181,253,.22);border-radius:18px;padding:18px;color:#f5f3ff;font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;box-shadow:0 24px 80px rgba(0,0,0,.6)}#vaiqCard h3{margin:0 0 4px;font-size:18px}#vaiqCard p{margin:0 0 12px;color:#b9acd3;font-size:12px}#vaiqCard label{display:block;margin:10px 0 4px;color:#c4b5fd;font-size:12px}#vaiqCard input,#vaiqCard select{width:100%;box-sizing:border-box;background:#0f0a1c;border:1px solid rgba(196,181,253,.25);border-radius:9px;color:#fff;padding:9px 10px;font-size:13px;outline:none}#vaiqCard input:focus,#vaiqCard select:focus{border-color:#a78bfa}#vaiqRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#vaiqRow button{flex:1;min-width:100px;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}#vaiqSave{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff}#vaiqTest{background:#2a1b45;color:#ddd6fe;border:1px solid rgba(167,139,250,.35)!important}#vaiqClose{background:transparent;color:#a99cc4;border:1px solid rgba(196,181,253,.18)!important}#vaiqStatus{min-height:18px;margin-top:10px;color:#c4b5fd;font-size:12px}#vaiqNote{margin-top:10px;padding:9px 10px;border-radius:9px;background:rgba(124,58,237,.12);color:#c4b5fd;font-size:11px;line-height:1.55}';
+    style.textContent+='#vaiqBtn{touch-action:none;-webkit-user-select:none;user-select:none}#vaiqBtn.vaiq-dragging{animation:none!important;transition:none!important;transform:scale(1.04)!important;cursor:grabbing;box-shadow:0 0 0 10px rgba(167,139,250,.2),0 20px 50px rgba(0,0,0,.45)!important}#vaiqBtn.vaiq-dragging::after{display:none}';
     document.head.appendChild(style);
     btn=document.createElement('button');btn.id='vaiqBtn';btn.type='button';btn.textContent='⚡ AI 出题';btn.setAttribute('aria-label','打开 AI 出题设置');btn.onclick=open;document.body.appendChild(btn);
+    enableVaiqDrag(btn);
     modal=document.createElement('div');modal.id='vaiqMask';modal.innerHTML='<div id="vaiqCard"><h3>AI 出题设置</h3><p>只把词条和答案发给模型，题先校验再进池；不合格自动丢弃，本地题库永远兜底。</p>'
       +'<label>服务商</label><select id="vaiqProvider">'+Object.keys(PRESETS).map(function(k){return '<option value="'+k+'">'+esc(PRESETS[k].label)+'</option>';}).join('')+'</select>'
       +'<label><input type="checkbox" id="vaiqEnabled" style="width:auto;margin-right:6px">开启 AI 出题</label>'
