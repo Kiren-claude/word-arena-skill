@@ -1,0 +1,51 @@
+:root{--wa-ink:#101526;--wa-metal:#222d46;--wa-gold:#edbf67;--wa-paper:#fff5d6;--wa-dim:#bfcde0;
+ --wa-warm:#ff854a;--wa-cool:#53d8ff;--wa-radius:12px;--wa-edge:2px solid #b69352;
+ --wa-depth:0 4px 0 #0a1020,0 10px 18px #080f204d,inset 0 1px #fff4;
+ --wa-shine:0 0 15px #efb95155;--wa-type:Impact,"Arial Black",system-ui,sans-serif;}
+#app :is(.t-num,.hp-num,.qgold,.qno,.qcombo b,.opt .k,.intro-kicker,.timer-medal,.uc-cost){font-family:var(--wa-type);font-variant-numeric:tabular-nums}
+#app :is(.team-a,.side-a,.side-hud.left,.castle-slot.left,.home-troop.a,.team-tag.left,.mode-card){--army:var(--wa-warm);--light:#ffe4a0;--shade:#922e22;--camp:#572832;--tail:#ff893e82;--dx:-7px}
+#app :is(.team-b,.side-b,.side-hud.right,.castle-slot.right,.home-troop.b,.team-tag.right,.mode-card[data-mode="duo"]){--army:var(--wa-cool);--light:#d3fcff;--shade:#1553a2;--camp:#12375d;--tail:#45c4ff88;--dx:7px}
+#screen-battle #battleScene{opacity:.46}
+#screen-battle .battle-hud{background:linear-gradient(#0c182bf5,#172136e8 87%,#111a2d99);box-shadow:0 1px #fbd98c77}
+#screen-battle .hp-name{color:var(--light);font-size:clamp(11px,1.1vw,15px)}
+#screen-battle .hp-num{font-size:clamp(15px,1.45vw,21px);letter-spacing:.02em}
+#screen-battle .timer-medal{background:radial-gradient(ellipse,#293b5b,#121b32);border-color:var(--wa-gold);border-radius:7px 16px;box-shadow:0 3px var(--wa-ink),inset 0 0 0 2px #ffe3a332}
+#screen-battle .timer-medal.urgent{border-color:#ff6246;box-shadow:0 0 16px #ff492b88}
+#screen-battle .timer-medal.urgent .t-num{color:#ff9976}
+#screen-battle .hpbar{position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:0;padding:3px;height:clamp(17px,2.6vh,26px);
+ background:linear-gradient(180deg,#fff2c4,#b58849 50%,#684223);clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,10px 100%)}
+#screen-battle .hpbar::before{content:"";position:absolute;inset:2px;background:#131827;z-index:-1;pointer-events:none;clip-path:inherit}
+#screen-battle .hpfill{height:100%;border-radius:0;background:linear-gradient(var(--light),var(--army) 39%,var(--shade) 44%,var(--army));box-shadow:0 0 10px var(--army)}
+#screen-battle .hpbar::after{content:"";position:absolute;inset:2px 4px;pointer-events:none;
+ background:repeating-linear-gradient(110deg,transparent 0 21px,#10162777 21px 23px,#fff4 23px 24px);opacity:.72}
+#screen-battle .hpbar.low .hpfill{background:linear-gradient(#ffe291,#f24e37 50%,#9b2035)}
+.wa-fracture{position:absolute;inset:1px;pointer-events:none;z-index:2;background:#141422;opacity:0;transition:opacity .15s;
+ clip-path:polygon(33% 0,40% 0,36% 24%,43% 40%,39% 52%,55% 95%,42% 62%,33% 100%,36% 55%,25% 68%,35% 43%,31% 27%,16% 40%,32% 18%)}
+.wa-fracture.b{transform:scaleX(-1);left:51%;right:7%}
+.wa-fracture.a{right:43%;left:2%}
+.hpbar.wa-scar .wa-fracture.a,.hpbar.low .wa-fracture{opacity:.92}
+#battlefield{isolation:isolate;border:var(--wa-edge);border-radius:var(--wa-radius);box-shadow:0 0 0 3px #111728,var(--wa-depth);margin:5px 14px 0;background:#805c53}
+#battlefield .wa-sky,#battlefield .wa-land,#battlefield .wa-motes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#battlefield .wa-sky{z-index:0;background:linear-gradient(90deg,#ea703844,transparent 45% 55%,#225ab359),linear-gradient(#162c5770,#ffdb9220 42%,transparent 52%)}
+.wa-sky::before,.wa-sky::after{content:"";position:absolute;left:5%;top:3%;width:56%;height:44%;opacity:.58;background:linear-gradient(#2c334d,#66596a 75%,#77677555);
+ clip-path:polygon(0 85%,7% 76%,12% 68%,12% 50%,14% 50%,16% 26%,18% 50%,20% 50%,20% 65%,24% 65%,24% 42%,27% 42%,29% 9%,31% 42%,34% 42%,34% 61%,38% 61%,38% 50%,40% 50%,42% 30%,44% 50%,46% 50%,46% 72%,54% 72%,54% 63%,57% 63%,57% 73%,67% 78%,71% 69%,83% 83%,90% 75%,100% 90%,100% 100%,0 100%)}
+.wa-sky::after{left:auto;right:3%;top:9%;height:38%;width:48%;opacity:.46;transform:scaleX(-1)}
+#battlefield .wa-land{z-index:0;top:41%;background:radial-gradient(ellipse at 50% 37%,#ffebaa40,transparent 70%),linear-gradient(90deg,#e2753138,transparent 38% 62%,#357ce839),linear-gradient(transparent 0,#4c391d1c 68%,#161e2a70)}
+.wa-land::before{content:"";position:absolute;inset:6% 0 0;background:repeating-linear-gradient(0deg,transparent 0 23%,#fde3ab45 23% 23.7%,transparent 23.7% 25%);clip-path:polygon(22% 0,78% 0,97% 100%,3% 100%)}
+#battlefield .wa-motes{z-index:7}
+.wa-motes i{position:absolute;display:block;border-radius:50%;background:#ffdc89;box-shadow:0 0 5px #fa8129;animation:lifeRise 2.4s ease-out infinite;pointer-events:none}
+.wa-motes i:nth-child(3n){background:#f1dda7;box-shadow:none;animation-name:dustPuff}
+#battlefield .castle-slot .castle-flag{border-color:var(--light);background:linear-gradient(var(--army),var(--shade));color:white}
+#battlefield .castle-slot:not(.critical) svg{filter:drop-shadow(0 0 5px var(--tail)) contrast(1.07)}
+#battlefield .castle-torch i{box-shadow:0 0 9px #ffbe5c,0 0 23px #ff892fc9}
+#battlefield .unit{--glow:var(--army)}
+#battlefield .unit svg{--team:var(--shade);--team2:var(--army)}
+#battlefield .unit:not(.chilled):not(.frozen) svg{filter:contrast(1.18) drop-shadow(0 1.4px #111324) drop-shadow(1px 0 #141524) drop-shadow(-1px 0 #141524)}
+#battlefield .unit.walking:not(.dead):not(.chilled):not(.frozen) svg{filter:contrast(1.18) drop-shadow(0 1.5px #101326) drop-shadow(var(--dx) 0 1px var(--tail))}
+#battlefield .unit.walking:not(.dead)::after{content:"";position:absolute;z-index:-1;left:-42%;width:77%;top:35%;height:38%;pointer-events:none;background:linear-gradient(90deg,transparent,var(--tail));clip-path:polygon(0 0,100% 21%,100% 43%,32% 48%,100% 59%,96% 91%,16% 82%,70% 70%,0 53%,60% 34%)}
+#battlefield .unit.side-b.walking::after{left:auto;right:-42%;transform:scaleX(-1)}
+#battlefield .unit.hit:not(.dead) .unit-inner svg{filter:brightness(0) invert(1) drop-shadow(0 0 5px white)}
+#battlefield .unit.dead{opacity:0;transition:opacity .69s .94s ease-in}
+#battlefield .unit .unit-hp{border-color:var(--light);background:#10172c}
+#battlefield .unit:not(.hurt) .unit-hp i{background:linear-gradient(var(--light),var(--army))}
+#battlefield .unit .unit-tier{background:var(--shade);color:white;border-color:var(--light);box-shadow:0 2px #101726}

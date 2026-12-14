@@ -51,6 +51,12 @@ python3 scripts/build.py \
   --dump-json
 ```
 
+已构建好、只想补战场皮肤的旧文件（幂等，不碰题库 / 数值 / 排行榜键 / 双人触控）：
+
+```bash
+python3 scripts/patch_battle_skin.py "某册单词竞技场.html"
+```
+
 ## 功能
 
 - **七种题型**：英译中、中译英、词性转换、名词复数、动词过去式、动词过去分词、语法填空；未连接 AI 时只出英译中 / 中译英，其余五类必须由 AI 出题。
@@ -64,6 +70,7 @@ python3 scripts/build.py \
 - **战斗菜单**：战斗计时器旁的「☰ 菜单」可随时暂停，提供「继续游戏 / 重新开始 / 返回首页」；暂停时计时、AI 和小兵全部冻结。
 - **AI 出题**：右下角「⚡ AI 出题」默认关闭；未开启时只出互译题，开启后才解锁词形/语法题。可接硅基流动、智谱、百度千帆、本地模拟或自定义 OpenAI 兼容接口。API Key 只存本机浏览器，对局中按钮自动隐藏；按钮支持长按拖动，位置会记住；平板双人可同时点击答题。
 - **基地入口**：首页右上角「🏠 返回基地」跳回词库整合页，地址由 `--hub` 控制。
+- **战场皮肤与音效**（模板内置，构建即带上）：战斗场景压暗并叠天空剪影、地形光带与 22 颗尘埃/火星粒子；兵种加描边与行军残影，命中闪白、阵亡淡出，城堡按阵营描边、火把加光晕；城堡血条为金属分段外壳（斜切边 + 刻度），掉到 60% 以下出现裂痕，低血整条转红。音频改为总线式引擎（effects / music 分轨），BGM 用三声部循环 + 前瞻调度，出兵、命中、攻城、雷暴、答对答错、倒计时、开局、胜负均有独立音效。皮肤只作用于战场，不改题库、数值、排行榜键与双人触控。
 
 ## 输入数据
 
@@ -113,8 +120,24 @@ python3 scripts/build.py \
 | `--template` | `assets/word-arena.template.html` | 完整游戏模板 |
 | `--hub` | 线上整合页 | 「🏠 基地」链接；本地传 `./译林版整合.html` |
 | `--dump-json` | 关 | 额外导出清洗后的 JSON |
+| `--rank-key` | 模板默认 | 本册独立排行榜键，多册必须各不相同 |
+| `--hist-key` | 模板默认 | 本册独立战绩键，多册必须各不相同 |
+| `--rank-tag` | 空 | 在线榜前缀标签，生成「【标签·竞技场简单/中等/困难】」 |
 
 ## 排行榜
+
+**每本书一个排名**：`RANK_KEY`、`HISTORY_KEY`、`RANK_PREFIX` 三件套必须按册区分，任何两册共用同一套键都会串榜（本机榜混在一起、在线榜互相看到对方成绩）。构建时直接传参，不要事后手改：
+
+```bash
+python3 scripts/build.py \
+  --data data/yilin-words.clean.json \
+  --out "高二寒假11单元单词竞技场.html" \
+  --rank-key wordArenaRank_g2winter11_v1 \
+  --hist-key wordArenaHistory_g2winter11_v1 \
+  --rank-tag "高二11单元"
+```
+
+键名约定：`wordArenaRank_<册标识>_v1` / `wordArenaHistory_<册标识>_v1`（册标识如 `j1summer6`、`g1winter11`、`g2winter11`、`yilin7books`）。已有册换键等于清空该册旧榜，改之前先确认。
 
 在线榜端点在模板内联脚本顶部：
 
@@ -143,12 +166,17 @@ const RANK_PREFIX = {
 - [ ] 排行榜「管理」输入口令后能删除在线用户
 - [ ] 未连 AI 时只显示英译中 / 中译英，其余题型置灰并提示开启 AI
 - [ ] 开战后四个选项不重复
+- [ ] 平板上两人同时点两侧选项，两边都能立即判题
 - [ ] 战斗中「☰ 菜单」可打开，暂停后计时冻结，继续 / 重新开始 / 返回首页均可用
 - [ ] 答对后金币增加，能点兵并看到小兵推进/攻城
 - [ ] 背水一战在城堡 ≤70% 时触发，2 个兵带无敌/减伤
 - [ ] 单人结算出现「到达第 X 关」和「看排行榜」
 - [ ] 首页右上角「🏠 返回基地」可跳转
 - [ ] 右下角「⚡ AI 出题」能打开设置弹窗
+- [ ] 战场有天空剪影、地形光带和漂浮粒子，兵种有描边与行军残影
+- [ ] 城堡血条是金属分段外壳，掉到 60% 以下出现裂痕，低血转红
+- [ ] 首次点击屏幕后 BGM 起、答题有答对/答错音、攻城有破城音，静音键能停 BGM
+- [ ] 该册排行榜键、战绩键、在线榜前缀与其它册互不相同（两册同时开不会串榜）
 
 ## 目录结构
 
@@ -157,8 +185,12 @@ word-arena-skill/
 ├── SKILL.md
 ├── README.md
 ├── scripts/build.py          # 词表 → 单文件 HTML（仅标准库）
-├── scripts/sync_latest.py    # 从线上最新构建刷新模板
+├── scripts/sync_latest.py    # 从线上最新构建刷新模板（自动补双人触控）
+├── scripts/patch_duo_touch.py # 平板双人同时点击补丁
+├── scripts/patch_battle_skin.py # 战场皮肤（音效 + 战场背景 + 城堡血量）注入，幂等
 ├── assets/word-arena.template.html
+├── assets/battle-skin.css      # 战场皮肤样式（作用域仅在 #screen-battle / #battlefield）
+├── assets/battle-skin.js       # 音效引擎 + 战场装饰注入
 ├── data/yilin-words.clean.json
 ├── data/cloze-data.json
 ├── dist/单词竞技场_WORD_ARENA.html
@@ -173,4 +205,8 @@ word-arena-skill/
 | 某个单元没有过去分词题 | 该单元没有动词或源数据缺过去式 | 补 `infl` 的过去式 |
 | 词性转换只有 3 个选项 | 词族真实词形不足 4 个 | 正常现象，不要编生造词 |
 | 排行榜一直显示本机 | 网络不可达或后端未启动 | 检查 `RANK_ENDPOINT`；断网时本机榜仍可用 |
+| 平板双人一方点不了 | Safari 把双指同时按下识别成缩放/滚动，第二根手指被吞 | 模板已用 document 级 `touchstart` 统一分发，并给战斗区加 `touch-action:none`；不要删除 `duo-touch-fix` 样式和 `handleBattleTouchStart` |
 | 页面空白 | 模板占位符被改坏 | 重新拉取 `assets/word-arena.template.html` |
+| 打完仗没声音 | 浏览器要求先有一次真实点击才允许出声；或设置页「音效」被关 | 先点一下屏幕；检查 `state.sound`。`ac()` 在首次手势前返回 null 是预期行为 |
+| 战场还是旧皮肤 | 该文件是用未打补丁的旧模板构建的 | `python3 scripts/patch_battle_skin.py 文件.html`；幂等，可批量传多个文件 |
+| 血条没有裂痕 | 血量还没掉到 60% 以下 | 正常；`wa-scar` 在 ≤60% 时出现，低血另加整条转红 |

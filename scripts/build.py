@@ -154,6 +154,9 @@ def main():
     ap.add_argument("--template", default=DEFAULT_TEMPLATE, help="full-game template HTML")
     ap.add_argument("--hub", default="", help="override the 基地 link, e.g. ./译林版整合.html")
     ap.add_argument("--dump-json", action="store_true", help="also write a cleaned .json next to --out")
+    ap.add_argument("--rank-key", default="", help="每本书独立的排行榜键，如 wordArenaRank_g2winter11_v1")
+    ap.add_argument("--hist-key", default="", help="每本书独立的战绩键，如 wordArenaHistory_g2winter11_v1")
+    ap.add_argument("--rank-tag", default="", help="在线榜前缀标签，如 高二11单元 → 【高二11单元·竞技场简单】")
     args = ap.parse_args()
 
     try:
@@ -279,6 +282,19 @@ def main():
     html = (html.replace("__TOTAL_WORDS__", str(total_words))
                 .replace("__TOTAL_INFL__", str(total_infl))
                 .replace("__TITLE__", args.title))
+
+    # 每本书独立榜单：本机键 + 在线榜前缀，避免多册互相串榜
+    if args.rank_key:
+        html = re.sub(r'const RANK_KEY = "[^"]*";',
+                      'const RANK_KEY = "%s";' % args.rank_key, html, count=1)
+    if args.hist_key:
+        html = re.sub(r'const HISTORY_KEY = "[^"]*";',
+                      'const HISTORY_KEY = "%s";' % args.hist_key, html, count=1)
+    if args.rank_tag:
+        tag = args.rank_tag
+        html = re.sub(r'const RANK_PREFIX = \{[^}]*\};',
+                      'const RANK_PREFIX = { easy: "【%s·竞技场简单】", normal: "【%s·竞技场中等】", '
+                      'hard: "【%s·竞技场困难】" };' % (tag, tag, tag), html, count=1)
 
     out_dir = os.path.dirname(os.path.abspath(args.out))
     if out_dir:
