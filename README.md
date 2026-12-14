@@ -106,7 +106,8 @@ python3 scripts/build.py \
 端点在模板内联脚本顶部：
 
 ```js
-const RANK_ENDPOINT = "https://vocab-rank-tuhqhfdecj.cn-hangzhou.fcapp.run";
+// 每册一个榜单：末尾必须带 /b/<榜单id>，建议用随机后缀（如 /b/j1s6k-bhhc70）
+const RANK_ENDPOINT = "https://vocab-rank-xxxx.cn-hangzhou.fcapp.run/b/j1summer6";
 const RANK_PREFIX = {
   easy: "【竞技场简单】",
   normal: "【竞技场中等】",
@@ -116,7 +117,7 @@ const RANK_PREFIX = {
 
 - `/submit?nick=...&theme=wordarena&lesson=第N关 · 书名 · 第N单元&total=X&correct=X&duration=秒`
 - `/top?limit=200`，前端按 `RANK_PREFIX` 过滤，三档独立。
-- 排行榜「管理」输入口令后，可删除在线用户。
+- 排行榜「管理」输入口令后，可删除在线用户；清空整榜用 `/delete?key=...&all=1`。
 - 昵称最多 8 字；在线榜昵称公开，提醒学生不要填真实姓名。
 - 换后端只改 `RANK_ENDPOINT` 和 `RANK_PREFIX`，接口保持 `/submit`、`/top`。
 

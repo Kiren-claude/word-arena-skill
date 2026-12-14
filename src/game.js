@@ -41,7 +41,7 @@ const PLAYER_KEY = "wordArenaPlayer_v2";
 const USER_STORE_KEY = "vocab_quiz_data";
 const USER_CURRENT_KEY = "wordArenaCurrentUser_v1";
 const USER_NAME_MAX = 8;
-const RANK_ENDPOINT = "https://vocab-rank-tuhqhfdecj.cn-hangzhou.fcapp.run";
+const RANK_ENDPOINT = "https://vocab-rank-xxxx.cn-hangzhou.fcapp.run";
 const RANK_PREFIX = { easy: "【竞技场简单】", normal: "【竞技场中等】", hard: "【竞技场困难】" };
 
 /* ===================== 全局状态 ===================== */

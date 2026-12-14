@@ -142,7 +142,8 @@ python3 scripts/build.py \
 在线榜端点在模板内联脚本顶部：
 
 ```js
-const RANK_ENDPOINT = "https://vocab-rank-tuhqhfdecj.cn-hangzhou.fcapp.run";
+// 每册一个榜单：地址末尾必须带 /b/<榜单id>，例如 /b/j1summer6、/b/g2w11a-kft9d9
+const RANK_ENDPOINT = "https://vocab-rank-xxxx.cn-hangzhou.fcapp.run/b/j1summer6";
 const RANK_PREFIX = {
   easy: "【竞技场简单】",
   normal: "【竞技场中等】",
@@ -152,7 +153,8 @@ const RANK_PREFIX = {
 
 - 提交：`/submit?nick=...&theme=wordarena&lesson=第N关 · 书名 · 第N单元&total=X&correct=X&duration=秒`
 - 读取：`/top?limit=200`，前端按 `RANK_PREFIX` 过滤。
-- 管理：排行榜底部「管理」输入管理员口令后，在线记录右侧出现 `×`，调用 `/delete?key=...&nick=...` 删除该昵称全部成绩；口令只存当前页面内存。
+- 管理：排行榜底部「管理」输入管理员口令后，在线记录右侧出现 `×`，调用 `/delete?key=...&nick=...` 删除该昵称全部成绩；口令只存当前页面内存。清空整榜用 `/delete?key=...&all=1`（旧版只认 `nick=*`，现在两种都支持）。
+- 隐私：学生只能看到自己那册的榜；`/b/<榜单id>` 用随机后缀（如 `j1s6k-bhhc70`），别人猜不到就写不进来。
 - 昵称在设置页填写（最多 8 字）；提醒学生不要填真实姓名。
 - 换成自己的后端时，改 `RANK_ENDPOINT` 和 `RANK_PREFIX` 即可。
 
